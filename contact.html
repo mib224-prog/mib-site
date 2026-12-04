@@ -25,7 +25,7 @@
 </head><body>
 
 <header id="hd" class="force-solid always"><div class="wrap"><nav>
-  <a class="brand" href="index.html"><div class="bdg"><img src="assets/mib_logo.png" alt="MIB"></div><div class="nm">MIB<small>CREATIVE AGENCY</small></div></a>
+  <a class="brand" href="index.html"><div class="bdg"><img loading="lazy" decoding="async" src="assets/mib_logo.png" alt="MIB"></div><div class="nm">MIB<small>CREATIVE AGENCY</small></div></a>
   <div class="links">
     <a href="index.html">Accueil</a>
     <a href="sites-web.html">Sites web</a>
@@ -74,22 +74,18 @@
       </a>
     </div>
 
-    <div class="cbox reveal">
-      <h3>Demander un devis</h3>
-      <p style="font-size:13.5px;color:var(--txt)">Remplissez, puis cliquez — votre message part sur WhatsApp, déjà écrit.</p>
-      <div class="field"><label>Votre nom</label><input id="f-nom" type="text" placeholder="Nom et prénom"></div>
-      <div class="field"><label>Votre besoin</label><select id="f-besoin">
-        <option>Un site web</option><option>Une vidéo publicitaire</option><option>Un logo / une identité</option><option>Une affiche / un flyer</option><option>Une présentation animée</option><option>Un pack complet</option><option>Autre</option>
-      </select></div>
-      <div class="field"><label>Votre message</label><textarea id="f-msg" placeholder="Décrivez votre projet en quelques mots…"></textarea></div>
-      <button class="btn btn-g" style="margin-top:18px;width:100%;justify-content:center" id="f-send">Envoyer sur WhatsApp</button>
+    <div class="cbox reveal" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <h3>Demander un devis gratuit</h3>
+      <p style="font-size:14.5px;color:var(--txt);margin-top:8px">Choisissez vos services, décrivez votre projet et ajoutez vos images. On vous rappelle rapidement — et vous ne payez qu'après livraison.</p>
+      <a class="btn btn-g" style="margin-top:22px;justify-content:center" href="devis.html">Remplir ma demande de devis</a>
+      <p style="font-size:12.5px;color:var(--mut);margin-top:12px">Vous préférez discuter ? Écrivez-nous sur WhatsApp, à gauche.</p>
     </div>
   </div>
 </div></section>
 
 <footer><div class="wrap">
   <div class="top">
-    <div><a class="brand" href="index.html"><div class="bdg"><img src="assets/mib_logo.png" alt="MIB"></div><div class="nm" style="color:#fff">MIB<small>CREATIVE AGENCY</small></div></a>
+    <div><a class="brand" href="index.html"><div class="bdg"><img loading="lazy" decoding="async" src="assets/mib_logo.png" alt="MIB"></div><div class="nm" style="color:#fff">MIB<small>CREATIVE AGENCY</small></div></a>
       <p class="ab">Agence créative à Conakry : sites web, identité de marque, vidéos publicitaires, affiches et présentations.</p>
       <a class="fb-cta" href="https://www.facebook.com/share/1ANB3ToVie/?mibextid=wwXIfr" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M13 22v-8h3l1-4h-4V8c0-1 .3-2 2-2h2V2.2C18.7 2.1 17.4 2 16.3 2 13.3 2 11 3.8 11 7.2V10H8v4h3v8z"/></svg> Suivez-nous sur Facebook</a>
     </div>
@@ -112,16 +108,4 @@
 
 <a class="wafloat" href="https://wa.me/224620479034" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.1z"/></svg></a>
 <script src="js/site.js"></script>
-<script>
-document.getElementById('f-send').addEventListener('click',function(){
-  var nom=document.getElementById('f-nom').value.trim();
-  var besoin=document.getElementById('f-besoin').value;
-  var msg=document.getElementById('f-msg').value.trim();
-  var t='Bonjour MIB Creative Agency 👋%0A%0A';
-  if(nom) t+='Je suis '+encodeURIComponent(nom)+'.%0A';
-  t+='Besoin : '+encodeURIComponent(besoin)+'.%0A';
-  if(msg) t+='%0A'+encodeURIComponent(msg);
-  window.open('https://wa.me/224620479034?text='+t,'_blank');
-});
-</script>
 </body></html>

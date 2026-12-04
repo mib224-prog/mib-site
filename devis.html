@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demander un devis — MIB Creative Agency</title>
+<meta name="description" content="Demandez votre devis gratuit à MIB Creative Agency. Choisissez vos services, décrivez votre projet, on vous rappelle.">
+<link rel="stylesheet" href="fonts/pj.css"><link rel="stylesheet" href="fonts/serif.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px;max-width:720px;margin:0 auto}
+.form-card .field{margin-top:18px}
+.form-card label.lbl{font-size:13.5px;font-weight:700;color:var(--navy);display:block;margin-bottom:7px}
+.form-card input[type=text],.form-card input[type=tel],.form-card input[type=email],.form-card textarea,.form-card input[type=file]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:15px;color:var(--ink);background:#fff}
+.form-card textarea{min-height:120px;resize:vertical}
+.form-card input:focus,.form-card textarea:focus{outline:none;border-color:var(--gold2)}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.svc-opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s;font-size:14.5px;font-weight:600;color:var(--ink)}
+.svc-opt:hover{border-color:var(--goldl)}
+.svc-opt input{width:18px;height:18px;accent-color:var(--gold)}
+.svc-opt.on{border-color:var(--gold);background:#FCF7EC}
+.hint{font-size:12.5px;color:var(--mut);margin-top:6px}
+@media(max-width:560px){.svc-grid{grid-template-columns:1fr}.form-card{padding:24px}}
+</style>
+</head><body>
+
+<header id="hd" class="force-solid always"><div class="wrap"><nav>
+  <a class="brand" href="index.html"><div class="bdg"><img src="assets/mib_logo.png" alt="MIB"></div><div class="nm">MIB<small>CREATIVE AGENCY</small></div></a>
+  <div class="links">
+    <a href="index.html">Accueil</a>
+    <a href="sites-web.html">Sites web</a>
+    <a href="services.html">Services</a>
+    <a href="realisations.html">Réalisations</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav></div></header>
+<div class="drawer" id="drawer"><div class="panel">
+  <button class="x" data-close aria-label="Fermer">&times;</button>
+  <a href="index.html">Accueil</a><a href="sites-web.html">Sites web</a><a href="services.html">Services</a>
+  <a href="realisations.html">Réalisations</a><a href="contact.html">Contact</a>
+  <a class="btn btn-g cta" href="devis.html">Demander un devis</a>
+</div></div>
+
+<section class="phero" style="padding-bottom:50px"><div class="wrap">
+  <div class="breadcrumb"><a href="index.html">Accueil</a> › Devis</div>
+  <div class="eyb">Devis gratuit</div>
+  <h1>Dites-nous votre<br><span class="serif">projet.</span></h1>
+  <p>Choisissez un ou plusieurs services, décrivez votre besoin, ajoutez vos images. On vous rappelle rapidement avec une proposition claire.</p>
+</div></section>
+
+<section style="padding-top:44px"><div class="wrap">
+  <form class="form-card reveal" action="https://formsubmit.co/mib_224@icloud.com" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_subject" value="Nouvelle demande de devis — MIB Creative Agency">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="https://mib224-prog.github.io/mib-site/merci.html">
+    <input type="text" name="_honey" style="display:none">
+
+    <div class="field"><label class="lbl">Votre nom *</label><input type="text" name="Nom" required placeholder="Nom et prénom"></div>
+    <div class="field"><label class="lbl">Téléphone / WhatsApp *</label><input type="tel" name="Telephone" required placeholder="Ex : 620 00 00 00"></div>
+    <div class="field"><label class="lbl">Entreprise (facultatif)</label><input type="text" name="Entreprise" placeholder="Nom de votre entreprise"></div>
+
+    <div class="field">
+      <label class="lbl">Quels services vous intéressent ? *</label>
+      <div class="svc-grid" id="svcs">
+        <label class="svc-opt"><input type="checkbox" name="Services" value="Site web" data-k="site"> Site web</label>
+        <label class="svc-opt"><input type="checkbox" name="Services" value="Vidéo publicitaire" data-k="video"> Vidéo publicitaire</label>
+        <label class="svc-opt"><input type="checkbox" name="Services" value="Logo & identité" data-k="logo"> Logo &amp; identité</label>
+        <label class="svc-opt"><input type="checkbox" name="Services" value="Affiche / flyer" data-k="affiche"> Affiche / flyer</label>
+        <label class="svc-opt"><input type="checkbox" name="Services" value="Présentation animée" data-k="presentation"> Présentation animée</label>
+        <label class="svc-opt"><input type="checkbox" name="Services" value="Pack complet" data-k="pack"> Pack complet</label>
+      </div>
+      <div class="hint">Vous pouvez en choisir plusieurs.</div>
+    </div>
+
+    <div class="field"><label class="lbl">Décrivez votre projet</label><textarea name="Details" placeholder="Parlez-nous de votre entreprise, de ce que vous voulez, de vos idées…"></textarea></div>
+    <div class="field"><label class="lbl">Images / fichiers (facultatif)</label><input type="file" name="attachment" accept="image/*" multiple><div class="hint">Logos, photos de produits, exemples que vous aimez…</div></div>
+
+    <button type="submit" class="btn btn-g" style="margin-top:24px;width:100%;justify-content:center;font-size:16px;padding:16px">Envoyer ma demande</button>
+    <div class="hint" style="text-align:center;margin-top:12px">Réponse rapide · Devis gratuit · Vous ne payez qu'après livraison</div>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="top">
+    <div><a class="brand" href="index.html"><div class="bdg"><img src="assets/mib_logo.png" alt="MIB"></div><div class="nm" style="color:#fff">MIB<small>CREATIVE AGENCY</small></div></a>
+      <p class="ab">Agence créative à Conakry : sites web, identité de marque, vidéos publicitaires, affiches et présentations.</p>
+      <a class="fb-cta" href="https://www.facebook.com/share/1ANB3ToVie/?mibextid=wwXIfr" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M13 22v-8h3l1-4h-4V8c0-1 .3-2 2-2h2V2.2C18.7 2.1 17.4 2 16.3 2 13.3 2 11 3.8 11 7.2V10H8v4h3v8z"/></svg> Suivez-nous sur Facebook</a>
+    </div>
+    <div><h5>Services</h5><ul>
+      <li><a class="fl" href="sites-web.html">Sites web</a></li>
+      <li><a class="fl" href="services.html">Vidéos publicitaires</a></li>
+      <li><a class="fl" href="services.html">Logos &amp; identité</a></li>
+      <li><a class="fl" href="services.html">Affiches &amp; flyers</a></li>
+      <li><a class="fl" href="services.html">Présentations</a></li>
+    </ul></div>
+    <div><h5>Contact</h5><ul>
+      <li><a class="fl" href="https://wa.me/224620479034" target="_blank" rel="noopener">WhatsApp 620 47 90 34</a></li>
+      <li><a class="fl" href="https://wa.me/224620417881" target="_blank" rel="noopener">WhatsApp 620 41 78 81</a></li>
+      <li><a class="fl" href="mailto:mib_224@icloud.com">mib_224@icloud.com</a></li>
+      <li><a class="fl" href="contact.html">Nous contacter</a></li>
+    </ul></div>
+  </div>
+  <div class="bot"><div>© 2026 MIB Creative Agency. Tous droits réservés.</div><div class="r">Vous imaginez. Nous réalisons.</div></div>
+</div></footer>
+
+<script src="js/site.js"></script>
+<script>
+(function(){
+  var map={site:'Site web',video:'Vidéo publicitaire',logo:'Logo & identité',affiche:'Affiche / flyer',presentation:'Présentation animée',pack:'Pack complet'};
+  var s=new URLSearchParams(location.search).get('s');
+  document.querySelectorAll('.svc-opt').forEach(function(l){
+    var cb=l.querySelector('input');
+    function sync(){ l.classList.toggle('on',cb.checked); }
+    cb.addEventListener('change',sync);
+    if(s && cb.getAttribute('data-k')===s){ cb.checked=true; sync(); }
+  });
+})();
+</script>
+</body></html>
