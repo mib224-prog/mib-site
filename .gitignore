@@ -1,0 +1,6 @@
+fp.py
+shot.py
+full_d.png
+full_m.png
+*.pyc
+__pycache__/
