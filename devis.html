@@ -2,34 +2,30 @@
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demander un devis — MIB Creative Agency</title>
-<meta name="description" content="Demandez votre devis gratuit à MIB Creative Agency. Choisissez vos services, décrivez votre projet, on vous rappelle.">
+<meta name="description" content="Demandez votre devis gratuit à MIB Creative Agency. Choisissez vos services et vos formules, décrivez votre projet, on vous rappelle.">
 <link rel="stylesheet" href="fonts/pj.css"><link rel="stylesheet" href="fonts/serif.css">
 <link rel="stylesheet" href="css/site.css">
 <style>
-.form-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px;max-width:720px;margin:0 auto}
+.form-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px;max-width:740px;margin:0 auto}
 .form-card .field{margin-top:18px}
 .form-card label.lbl{font-size:13.5px;font-weight:700;color:var(--navy);display:block;margin-bottom:7px}
-.form-card input[type=text],.form-card input[type=tel],.form-card input[type=email],.form-card textarea,.form-card input[type=file]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:15px;color:var(--ink);background:#fff}
+.form-card input[type=text],.form-card input[type=tel],.form-card input[type=number],.form-card textarea,.form-card input[type=file]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:15px;color:var(--ink);background:#fff}
 .form-card textarea{min-height:120px;resize:vertical}
 .form-card input:focus,.form-card textarea:focus{outline:none;border-color:var(--gold2)}
-.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.svc-opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s;font-size:14.5px;font-weight:600;color:var(--ink)}
+.svc-opt{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer;transition:.15s;font-size:15px;font-weight:700;color:var(--ink)}
 .svc-opt:hover{border-color:var(--goldl)}
-.svc-opt input{width:18px;height:18px;accent-color:var(--gold)}
+.svc-opt input{width:19px;height:19px;accent-color:var(--gold);flex:none}
 .svc-opt.on{border-color:var(--gold);background:#FCF7EC}
 .hint{font-size:12.5px;color:var(--mut);margin-top:6px}
-@media(max-width:560px){.svc-grid{grid-template-columns:1fr}.form-card{padding:24px}}
+@media(max-width:560px){.form-card{padding:22px}}
 </style>
 </head><body>
 
 <header id="hd" class="force-solid always"><div class="wrap"><nav>
   <a class="brand" href="index.html"><div class="bdg"><img src="assets/mib_logo.png" alt="MIB"></div><div class="nm">MIB<small>CREATIVE AGENCY</small></div></a>
   <div class="links">
-    <a href="index.html">Accueil</a>
-    <a href="sites-web.html">Sites web</a>
-    <a href="services.html">Services</a>
-    <a href="realisations.html">Réalisations</a>
-    <a href="contact.html">Contact</a>
+    <a href="index.html">Accueil</a><a href="sites-web.html">Sites web</a><a href="services.html">Services</a>
+    <a href="realisations.html">Réalisations</a><a href="contact.html">Contact</a>
   </div>
   <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
 </nav></div></header>
@@ -44,35 +40,88 @@
   <div class="breadcrumb"><a href="index.html">Accueil</a> › Devis</div>
   <div class="eyb">Devis gratuit</div>
   <h1>Dites-nous votre<br><span class="serif">projet.</span></h1>
-  <p>Choisissez un ou plusieurs services, décrivez votre besoin, ajoutez vos images. On vous rappelle rapidement avec une proposition claire.</p>
+  <p>Choisissez vos services et vos formules, décrivez votre besoin, ajoutez vos images. On vous rappelle rapidement avec une proposition claire.</p>
 </div></section>
 
 <section style="padding-top:44px"><div class="wrap">
-  <form class="form-card reveal" action="https://formsubmit.co/mib_224@icloud.com" method="POST" enctype="multipart/form-data">
-    <input type="hidden" name="_subject" value="Nouvelle demande de devis — MIB Creative Agency">
+  <form class="form-card reveal" id="devisForm" action="https://formsubmit.co/mib_224@icloud.com" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_subject" value="🟡 Nouvelle demande de devis — MIB Creative Agency">
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_captcha" value="false">
     <input type="hidden" name="_next" value="https://mib224-prog.github.io/mib-site/merci.html">
     <input type="text" name="_honey" style="display:none">
 
     <div class="field"><label class="lbl">Votre nom *</label><input type="text" name="Nom" required placeholder="Nom et prénom"></div>
-    <div class="field"><label class="lbl">Téléphone / WhatsApp *</label><input type="tel" name="Telephone" required placeholder="Ex : 620 00 00 00"></div>
+    <div class="field"><label class="lbl">Téléphone / WhatsApp *</label><input type="tel" name="Téléphone" required placeholder="Ex : 620 00 00 00"></div>
     <div class="field"><label class="lbl">Entreprise (facultatif)</label><input type="text" name="Entreprise" placeholder="Nom de votre entreprise"></div>
 
     <div class="field">
-      <label class="lbl">Quels services vous intéressent ? *</label>
-      <div class="svc-grid" id="svcs">
-        <label class="svc-opt"><input type="checkbox" name="Services" value="Site web" data-k="site"> Site web</label>
-        <label class="svc-opt"><input type="checkbox" name="Services" value="Vidéo publicitaire" data-k="video"> Vidéo publicitaire</label>
-        <label class="svc-opt"><input type="checkbox" name="Services" value="Logo & identité" data-k="logo"> Logo &amp; identité</label>
-        <label class="svc-opt"><input type="checkbox" name="Services" value="Affiche / flyer" data-k="affiche"> Affiche / flyer</label>
-        <label class="svc-opt"><input type="checkbox" name="Services" value="Présentation animée" data-k="presentation"> Présentation animée</label>
-        <label class="svc-opt"><input type="checkbox" name="Services" value="Pack complet" data-k="pack"> Pack complet</label>
+      <label class="lbl">Que voulez-vous ? Cochez et choisissez votre formule *</label>
+      <div class="svc-list">
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="site" data-sub="sub-site" name="Services" value="Site web"> Site web</label>
+          <div class="sub" id="sub-site">
+            <div class="ttl">Formule de site</div>
+            <label class="opt"><input type="radio" name="Formule site" value="Site Vitrine (1 290 000 GNF)" disabled data-opt="vitrine"> Site Vitrine <span class="p">1 290 000</span></label>
+            <label class="opt"><input type="radio" name="Formule site" value="Vitrine Pro + boutique (1 500 000 GNF)" disabled data-opt="pro"> Vitrine Pro + boutique <span class="p">1 500 000</span></label>
+            <label class="opt"><input type="radio" name="Formule site" value="Site Premium (2 500 000 GNF)" disabled data-opt="premium"> Site Premium <span class="p">2 500 000</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="video" data-sub="sub-video" name="Services" value="Vidéo publicitaire"> Vidéo publicitaire</label>
+          <div class="sub" id="sub-video">
+            <div class="ttl">Durée de la vidéo</div>
+            <label class="opt"><input type="radio" name="Durée vidéo" value="Jusqu'à 30 s (dès 250 000 GNF)" disabled data-opt="30"> Jusqu'à 30 s <span class="p">dès 250 000</span></label>
+            <label class="opt"><input type="radio" name="Durée vidéo" value="31 à 60 s (dès 400 000 GNF)" disabled data-opt="60"> 31 à 60 s <span class="p">dès 400 000</span></label>
+            <label class="opt"><input type="radio" name="Durée vidéo" value="61 à 90 s (dès 600 000 GNF)" disabled data-opt="90"> 61 à 90 s <span class="p">dès 600 000</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="logo" data-sub="sub-logo" name="Services" value="Logo & identité"> Logo &amp; identité</label>
+          <div class="sub" id="sub-logo">
+            <div class="ttl">Formule de logo</div>
+            <label class="opt"><input type="radio" name="Formule logo" value="Logo Essentiel (150 000 GNF)" disabled data-opt="essentiel"> Logo Essentiel <span class="p">150 000</span></label>
+            <label class="opt"><input type="radio" name="Formule logo" value="Logo Pro (300 000 GNF)" disabled data-opt="pro"> Logo Pro <span class="p">300 000</span></label>
+            <label class="opt"><input type="radio" name="Formule logo" value="Pack Identité + charte (500 000 GNF)" disabled data-opt="pack"> Pack Identité + charte <span class="p">500 000</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="affiche" data-sub="sub-affiche" name="Services" value="Affiche / flyer"> Affiche / flyer</label>
+          <div class="sub" id="sub-affiche">
+            <div class="ttl">Type d'affiche</div>
+            <label class="opt"><input type="radio" name="Type affiche" value="Affiche standard (90 000 – 150 000 GNF)" disabled data-opt="standard"> Affiche standard <span class="p">90 000 – 150 000</span></label>
+            <label class="opt"><input type="radio" name="Type affiche" value="Affiche événementielle (dès 300 000 GNF)" disabled data-opt="evenement"> Affiche événementielle <span class="p">dès 300 000</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="presentation" data-sub="sub-pres" name="Services" value="Présentation animée"> Présentation animée</label>
+          <div class="sub" id="sub-pres">
+            <div class="ttl">Présentation animée — 25 000 GNF / diapositive</div>
+            <label class="opt" style="border:none;padding-top:4px">Nombre de diapositives (si vous le savez)
+              <input type="number" name="Nombre de diapositives" min="1" placeholder="Ex : 10" disabled style="margin-left:auto;max-width:110px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit"></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="pack" data-sub="sub-pack" name="Services" value="Pack complet"> Pack complet</label>
+          <div class="sub" id="sub-pack">
+            <div class="ttl">Formule de pack</div>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Basique (820 000 GNF)" disabled data-opt="basique"> Pack Basique <span class="p">820 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Classique (1 650 000 GNF)" disabled data-opt="classique"> Pack Classique <span class="p">1 650 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Premium (dès 3 300 000 GNF)" disabled data-opt="premium"> Pack Premium <span class="p">dès 3 300 000</span></label>
+          </div>
+        </div>
+
       </div>
-      <div class="hint">Vous pouvez en choisir plusieurs.</div>
+      <div class="hint">Vous pouvez choisir plusieurs services.</div>
     </div>
 
-    <div class="field"><label class="lbl">Décrivez votre projet</label><textarea name="Details" placeholder="Parlez-nous de votre entreprise, de ce que vous voulez, de vos idées…"></textarea></div>
+    <div class="field"><label class="lbl">Décrivez votre projet</label><textarea name="Détails" placeholder="Parlez-nous de votre entreprise, de ce que vous voulez, de vos idées…"></textarea></div>
     <div class="field"><label class="lbl">Images / fichiers (facultatif)</label><input type="file" name="attachment" accept="image/*" multiple><div class="hint">Logos, photos de produits, exemples que vous aimez…</div></div>
 
     <button type="submit" class="btn btn-g" style="margin-top:24px;width:100%;justify-content:center;font-size:16px;padding:16px">Envoyer ma demande</button>
@@ -106,13 +155,25 @@
 <script src="js/site.js"></script>
 <script>
 (function(){
-  var map={site:'Site web',video:'Vidéo publicitaire',logo:'Logo & identité',affiche:'Affiche / flyer',presentation:'Présentation animée',pack:'Pack complet'};
-  var s=new URLSearchParams(location.search).get('s');
-  document.querySelectorAll('.svc-opt').forEach(function(l){
-    var cb=l.querySelector('input');
-    function sync(){ l.classList.toggle('on',cb.checked); }
+  var params=new URLSearchParams(location.search);
+  var s=params.get('s'), opt=params.get('opt');
+  document.querySelectorAll('.svc-cb').forEach(function(cb){
+    var wrap=cb.closest('.svc-opt');
+    var sub=document.getElementById(cb.getAttribute('data-sub'));
+    function sync(){
+      wrap.classList.toggle('on',cb.checked);
+      if(sub){ sub.classList.toggle('show',cb.checked);
+        sub.querySelectorAll('input').forEach(function(i){ i.disabled=!cb.checked; }); }
+    }
     cb.addEventListener('change',sync);
-    if(s && cb.getAttribute('data-k')===s){ cb.checked=true; sync(); }
+    if(s && cb.getAttribute('data-k')===s){ cb.checked=true; sync();
+      if(opt && sub){ var r=sub.querySelector('[data-opt="'+opt+'"]'); if(r){ r.checked=true; } }
+    } else { sync(); }
+  });
+  // validation : au moins un service
+  document.getElementById('devisForm').addEventListener('submit',function(e){
+    var any=document.querySelectorAll('.svc-cb:checked').length>0;
+    if(!any){ e.preventDefault(); alert('Choisissez au moins un service 🙂'); }
   });
 })();
 </script>
