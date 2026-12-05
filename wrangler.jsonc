@@ -11,6 +11,10 @@
     {
       "binding": "LIVE",
       "id": "d48527a424d147de93c0ef059a18abdc"
+    },
+    {
+      "binding": "DATA",
+      "id": "538a473fb38f49a78aed6c22ce6d2e02"
     }
   ]
 }
