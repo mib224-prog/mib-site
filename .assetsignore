@@ -1,0 +1,6 @@
+worker/
+.github/
+wrangler.jsonc
+.assetsignore
+.git/
+*.sh

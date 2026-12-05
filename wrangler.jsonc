@@ -1,0 +1,23 @@
+{
+  "name": "mib-site",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-09-01",
+  "account_id": "318ae19147dd619886c07a257a13012c",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mib-admin",
+      "database_id": "fd08a66b-50bf-41a8-9489-dc1da258424a"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "LIVE",
+      "id": "d48527a424d147de93c0ef059a18abdc"
+    }
+  ]
+}

@@ -50,3 +50,15 @@
     if(next) next.addEventListener('click',function(){ track.scrollBy({left:amt(),behavior:'smooth'}); });
   });
 })();
+
+/* Présence temps réel (actif seulement sur l'hébergement Cloudflare, pas sur GitHub Pages) */
+(function(){
+  try{
+    if(location.hostname.indexOf('github.io')!==-1) return;
+    var id=localStorage.getItem('mibvid');
+    if(!id){ id=Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('mibvid',id); }
+    function ping(){ fetch('/api/ping',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,page:location.pathname})}).catch(function(){}); }
+    ping(); setInterval(ping,30000);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) ping(); });
+  }catch(e){}
+})();
