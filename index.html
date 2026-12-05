@@ -31,7 +31,7 @@
 </div></div>
 
 <section class="hero">
-  <video class="bgv" autoplay muted loop playsinline poster="assets/vid/hero_poster.jpg?v=6"><source src="assets/vid/hero_bg.mp4?v=6" type="video/mp4"></video>
+  <video class="bgv" autoplay muted loop playsinline preload="auto" poster="assets/vid/hero_desk_poster.jpg?v=7"></video>
   <div class="ov"></div><div class="gl"></div>
   <div class="wrap">
     <div class="hcopy">
@@ -47,11 +47,6 @@
         <div><span class="ck">✦</span> <b>Payé</b>&nbsp;après livraison</div>
         <div><span class="ck">✦</span> <b>100 %</b>&nbsp;satisfaits</div>
       </div>
-    </div>
-    <div class="montage">
-      <div class="phone a"><div class="scr"><video src="assets/vid/showreel.mp4" autoplay muted loop playsinline poster="assets/vid/showreel_poster.jpg"></video></div></div>
-      <div class="phone b"><div class="scr"><img src="assets/vid/sunice_poster.jpg" alt="Vidéo Sun Ice" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div></div>
-      <div class="phone c"><div class="scr"><img src="assets/vid/mibpub_poster.jpg" alt="Vidéo MIB" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div></div>
     </div>
   </div>
   <div class="hero-scroll"><span>Défiler</span><div class="ln"></div></div>
@@ -223,6 +218,15 @@
   var m=document.getElementById('marq'); if(!m) return;
   var h=''; for(var k=0;k<2;k++){ LG.forEach(function(n){ h+='<div class="lc"><img src="assets/lg/'+n+'.jpg" alt="'+n+'" loading="lazy" decoding="async"></div>'; }); }
   m.innerHTML=h;
+})();
+(function(){
+  var v=document.querySelector('.hero .bgv'); if(!v) return;
+  var mob=window.matchMedia('(max-width:720px)').matches;
+  var base=mob?'assets/vid/hero_mob':'assets/vid/hero_desk';
+  v.poster=base+'_poster.jpg?v=7';
+  var s=document.createElement('source'); s.src=base+'.mp4?v=7'; s.type='video/mp4';
+  v.appendChild(s); v.load();
+  var p=v.play(); if(p&&p.catch) p.catch(function(){});
 })();
 </script>
 <script src="js/site.js?v=5"></script>
