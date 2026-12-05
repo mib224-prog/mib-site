@@ -283,3 +283,48 @@ footer .bot .r{margin-left:auto}
 .sub .opt input{accent-color:var(--gold);width:17px;height:17px;flex:none}
 .sub .opt .p{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap}
 .svc-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+
+/* ===== Plans détaillés (explication + justification prix) ===== */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px;align-items:stretch}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:32px 28px;display:flex;flex-direction:column;position:relative}
+.plan .pname{font-size:21px;font-weight:800;color:var(--navy)}
+.plan .pprice{font-size:30px;font-weight:800;color:var(--navy);letter-spacing:-1px;margin-top:10px;line-height:1}
+.plan .pprice small{font-size:13px;color:var(--mut);font-weight:700}
+.plan .pfor{font-size:13.5px;color:var(--txt);margin:10px 0 18px;min-height:40px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.plan ul li{display:flex;gap:10px;font-size:14px;color:var(--ink);line-height:1.45}
+.plan ul li .ck{color:var(--gold);font-weight:900;flex:none}
+.plan .btn{margin-top:auto;justify-content:center}
+.plan.navy{background:linear-gradient(155deg,var(--navy),#16365f);color:#fff;border-color:transparent}
+.plan.navy .pname,.plan.navy .pprice,.plan.navy ul li{color:#fff}
+.plan.navy .pprice small,.plan.navy .pfor{color:#C4D0E2}
+.plan.navy ul li .ck{color:var(--gold3)}
+/* or métallique riche */
+.plan.gold{border:none;color:#2a2008;background:linear-gradient(145deg,#F6E4AE 0%,#E7C878 30%,#C9A24B 62%,#A9792B 100%);box-shadow:0 34px 66px rgba(169,121,43,.4)}
+.plan.gold:before{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(120deg,rgba(255,255,255,.5),transparent 42%);pointer-events:none}
+.plan.gold .pname,.plan.gold .pprice{color:#2a2008}
+.plan.gold .pprice small,.plan.gold .pfor{color:#5a4514}
+.plan.gold ul li{color:#2f2409}.plan.gold ul li .ck{color:#2a2008}
+.plan .ptag{position:absolute;top:-13px;left:28px;background:#2a2008;color:var(--gold3);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:30px}
+.plan.navy .ptag{background:var(--gold);color:#2a2008}
+@media(min-width:921px){.plans .plan.gold{transform:scale(1.04)}.plans .plan.gold:hover{transform:scale(1.06)}}
+@media(max-width:920px){.plans{grid-template-columns:1fr}.plans .plan.gold{transform:none}}
+
+/* bouton catalogue */
+.cat-strip{background:linear-gradient(135deg,var(--navy),#16365f);border-radius:22px;padding:34px 36px;display:flex;align-items:center;gap:24px;color:#fff;flex-wrap:wrap}
+.cat-strip .ic{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none}
+.cat-strip h3{font-size:22px;font-weight:800}
+.cat-strip p{font-size:14px;color:#C4D0E2;margin-top:2px}
+.cat-strip .btn{margin-left:auto}
+@media(max-width:620px){.cat-strip .btn{margin-left:0;width:100%;justify-content:center}}
+
+/* grille services (hub) */
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.hub a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 28px;transition:.25s;display:flex;flex-direction:column}
+.hub a:hover{transform:translateY(-6px);box-shadow:0 28px 56px rgba(12,30,56,.12);border-color:var(--goldl)}
+.hub a .ic{width:56px;height:56px;border-radius:15px;background:linear-gradient(135deg,var(--navy2),var(--navy));display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.hub a .ic svg{width:28px;height:28px}
+.hub a h3{font-size:20px;font-weight:800;color:var(--navy)}
+.hub a p{font-size:14px;color:var(--txt);margin-top:8px;flex:1}
+.hub a .pr{margin-top:14px;font-size:13.5px;font-weight:800;color:var(--gold)}
+@media(max-width:920px){.hub{grid-template-columns:1fr}}
