@@ -7,13 +7,6 @@
     "directory": "./",
     "binding": "ASSETS"
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "mib-admin",
-      "database_id": "fd08a66b-50bf-41a8-9489-dc1da258424a"
-    }
-  ],
   "kv_namespaces": [
     {
       "binding": "LIVE",
