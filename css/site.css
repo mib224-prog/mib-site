@@ -249,9 +249,9 @@ footer .bot .r{margin-left:auto}
   .hero .cta{margin-top:20px}
   .hero .tags{display:none}
   .hero-scroll{display:none}
-  .hero .bgv{object-position:50% 100%}
-  .hero .ov{background:linear-gradient(180deg,rgba(8,18,34,.97) 0%,rgba(8,18,34,.96) 62%,rgba(9,20,38,.93) 74%,rgba(10,24,46,.14) 84%,rgba(10,24,46,.06) 100%)}
-  .montage{height:400px;max-width:340px;margin:0 auto}
+  .hero .bgv{opacity:.13}
+  .hero .ov{background:linear-gradient(180deg,rgba(8,18,34,.9) 0%,rgba(9,20,38,.8) 55%,rgba(9,20,38,.82) 100%)}
+  .montage{height:430px;max-width:330px;margin:4px auto 0}
   .stats .grid{grid-template-columns:1fr 1fr;gap:14px}
   .stat b{font-size:34px}
   .serv-grid{grid-template-columns:1fr}
