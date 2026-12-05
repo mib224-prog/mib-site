@@ -36,7 +36,7 @@ function parseCookies(request) {
   });
   return out;
 }
-async function pbkdf2(password, saltBytes, iterations = 120000) {
+async function pbkdf2(password, saltBytes, iterations = 100000) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
