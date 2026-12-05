@@ -242,16 +242,16 @@ footer .bot .r{margin-left:auto}
   section{padding:64px 0}
   nav .links{display:none}
   .burger{display:flex}
-  .hero{min-height:100svh;padding:100px 0 0;align-items:flex-start}
-  .hero .wrap{grid-template-columns:1fr;gap:18px}
+  .hero{min-height:126vh;padding:100px 0 24px;align-items:flex-start}
+  .hero .wrap{grid-template-columns:1fr;gap:16px}
   .hero h1{font-size:38px;letter-spacing:-1.2px;margin-top:14px}
   .hero p.lead{max-width:none;font-size:15px;margin-top:12px}
   .hero .cta{margin-top:20px}
   .hero .tags{display:none}
   .hero-scroll{display:none}
-  .hero .bgv{opacity:.13}
-  .hero .ov{background:linear-gradient(180deg,rgba(8,18,34,.9) 0%,rgba(9,20,38,.8) 55%,rgba(9,20,38,.82) 100%)}
-  .montage{height:430px;max-width:330px;margin:4px auto 0}
+  .hero .bgv{opacity:.9}
+  .hero .ov{background:linear-gradient(180deg,rgba(8,18,34,.95) 0%,rgba(8,18,34,.9) 30%,rgba(9,20,38,.34) 44%,rgba(9,20,38,.18) 56%,rgba(8,18,34,.5) 76%,rgba(8,18,34,.72) 100%)}
+  .montage{height:420px;max-width:330px;margin:10px auto 0}
   .stats .grid{grid-template-columns:1fr 1fr;gap:14px}
   .stat b{font-size:34px}
   .serv-grid{grid-template-columns:1fr}
