@@ -4,7 +4,7 @@
 <title>Demander un devis — MIB Creative Agency</title>
 <meta name="description" content="Demandez votre devis gratuit à MIB Creative Agency. Choisissez vos services et vos formules, décrivez votre projet, on vous rappelle.">
 <link rel="stylesheet" href="fonts/pj.css"><link rel="stylesheet" href="fonts/serif.css">
-<link rel="stylesheet" href="css/site.css?v=6">
+<link rel="stylesheet" href="css/site.css?v=7">
 <style>
 .form-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:34px;max-width:740px;margin:0 auto}
 .form-card .field{margin-top:18px}
@@ -87,7 +87,8 @@
             <div class="ttl">Formule de logo</div>
             <label class="opt"><input type="radio" name="Formule logo" value="Logo Essentiel (150 000 GNF)" disabled data-opt="essentiel"> Logo Essentiel <span class="p">150 000</span></label>
             <label class="opt"><input type="radio" name="Formule logo" value="Logo Pro (300 000 GNF)" disabled data-opt="pro"> Logo Pro <span class="p">300 000</span></label>
-            <label class="opt"><input type="radio" name="Formule logo" value="Pack Identité + charte (500 000 GNF)" disabled data-opt="pack"> Pack Identité + charte <span class="p">500 000</span></label>
+            <label class="opt"><input type="radio" name="Formule logo" value="Charte graphique seule (250 000 GNF)" disabled data-opt="charte"> Charte graphique seule <span class="p">250 000</span></label>
+            <label class="opt"><input type="radio" name="Formule logo" value="Pack Identité complet (500 000 GNF)" disabled data-opt="pack"> Pack Identité complet <span class="p">500 000</span></label>
           </div>
         </div>
 
@@ -110,12 +111,43 @@
         </div>
 
         <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="carte" data-sub="sub-carte" name="Services" value="Cartes de visite"> Cartes de visite</label>
+          <div class="sub" id="sub-carte">
+            <div class="ttl">Design de la carte</div>
+            <label class="opt"><input type="radio" name="Carte de visite" value="Recto-verso (80 000 GNF)" disabled data-opt="simple"> Recto-verso <span class="p">80 000</span></label>
+            <label class="opt"><input type="radio" name="Carte de visite" value="Recto-verso + QR code (120 000 GNF)" disabled data-opt="qr"> Recto-verso + QR code <span class="p">120 000</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="catalogue" data-sub="sub-cat" name="Services" value="Catalogue / menu"> Catalogue / menu</label>
+          <div class="sub" id="sub-cat">
+            <div class="ttl">Catalogue ou menu — dès 30 000 GNF / page (couverture offerte)</div>
+            <label class="opt" style="border:none;padding-top:4px">Nombre de pages (si vous le savez)
+              <input type="number" name="Nombre de pages" min="1" placeholder="Ex : 8" disabled style="margin-left:auto;max-width:110px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-family:inherit"></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="logiciel" data-sub="sub-soft" name="Services" value="Logiciel / application"> Logiciel / application sur mesure</label>
+          <div class="sub" id="sub-soft">
+            <div class="ttl">Sur mesure — prix sur devis</div>
+            <label class="opt"><input type="radio" name="Type de logiciel" value="Application web (gestion, ventes…)" disabled data-opt="web"> Application web (gestion, ventes…) <span class="p">sur devis</span></label>
+            <label class="opt"><input type="radio" name="Type de logiciel" value="Application mobile" disabled data-opt="mobile"> Application mobile <span class="p">sur devis</span></label>
+          </div>
+        </div>
+
+        <div>
           <label class="svc-opt"><input type="checkbox" class="svc-cb" data-k="pack" data-sub="sub-pack" name="Services" value="Pack complet"> Pack complet</label>
           <div class="sub" id="sub-pack">
             <div class="ttl">Formule de pack</div>
-            <label class="opt"><input type="radio" name="Formule pack" value="Pack Basique (820 000 GNF)" disabled data-opt="basique"> Pack Basique <span class="p">820 000</span></label>
-            <label class="opt"><input type="radio" name="Formule pack" value="Pack Classique (1 650 000 GNF)" disabled data-opt="classique"> Pack Classique <span class="p">1 650 000</span></label>
-            <label class="opt"><input type="radio" name="Formule pack" value="Pack Premium (dès 3 300 000 GNF)" disabled data-opt="premium"> Pack Premium <span class="p">dès 3 300 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Visibilité (590 000 GNF)" disabled data-opt="visibilite"> Pack Visibilité <span class="p">590 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Restaurant (690 000 GNF)" disabled data-opt="restaurant"> Pack Restaurant <span class="p">690 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Événement (890 000 GNF)" disabled data-opt="evenement"> Pack Événement <span class="p">890 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Démarrage (1 390 000 GNF)" disabled data-opt="demarrage"> Pack Démarrage <span class="p">1 390 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Business (1 790 000 GNF)" disabled data-opt="business"> Pack Business <span class="p">1 790 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Pack Premium 360 (3 200 000 GNF)" disabled data-opt="premium"> Pack Premium 360 <span class="p">3 200 000</span></label>
+            <label class="opt"><input type="radio" name="Formule pack" value="Autre pack / sur mesure" disabled data-opt="autre"> Autre pack / sur mesure <span class="p">sur devis</span></label>
           </div>
         </div>
 
@@ -143,6 +175,9 @@
       <li><a class="fl" href="logos.html">Logos &amp; identité</a></li>
       <li><a class="fl" href="affiches.html">Affiches &amp; flyers</a></li>
       <li><a class="fl" href="presentations.html">Présentations</a></li>
+      <li><a class="fl" href="devis.html?s=carte">Cartes de visite</a></li>
+      <li><a class="fl" href="devis.html?s=catalogue">Catalogues &amp; menus</a></li>
+      <li><a class="fl" href="devis.html?s=logiciel">Logiciels &amp; applications</a></li>
     </ul></div>
     <div><h5>Contact</h5><ul><li><a class="fl" href="assets/MIB-Catalogue-Prix.pdf" target="_blank" rel="noopener">📄 Catalogue (PDF)</a></li>
       <li><a class="fl" href="https://wa.me/224620479034" target="_blank" rel="noopener">WhatsApp 620 47 90 34</a></li>
@@ -154,7 +189,7 @@
   <div class="bot"><div>© 2026 MIB Creative Agency. Tous droits réservés.</div><div class="r">Vous imaginez. Nous réalisons.</div></div>
 </div></footer>
 
-<script src="js/site.js?v=5"></script>
+<script src="js/site.js?v=7"></script>
 <script>
 (function(){
   var params=new URLSearchParams(location.search);
@@ -169,7 +204,7 @@
     }
     cb.addEventListener('change',sync);
     if(s && cb.getAttribute('data-k')===s){ cb.checked=true; sync();
-      if(opt && sub){ var r=sub.querySelector('[data-opt="'+opt+'"]'); if(r){ r.checked=true; } }
+      if(opt && sub){ var r=sub.querySelector('[data-opt="'+opt+'"]'); if(!r && s==='pack'){ r=sub.querySelector('[data-opt="autre"]'); var ta=document.querySelector('textarea[name="Détails"]'); if(ta&&!ta.value) ta.value='Pack choisi : '+opt+'\n'; } if(r){ r.checked=true; } }
     } else { sync(); }
   });
   // validation : au moins un service

@@ -69,6 +69,11 @@
   .wcard .cap .tt{font-size:13px;font-weight:700;line-height:1.25}
   .wcard .cap a{font-size:11px;color:var(--grey);word-break:break-all;text-decoration:none}
   .wcard .x{position:absolute;top:7px;right:7px;background:rgba(10,18,30,.72);color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}
+  .pk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .pk .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .pk .hd b{font-size:15px;color:var(--navy)}
+  .pk .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pk .mv{background:#fff;border:1.6px solid var(--line);border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:15px;margin-left:5px}
   .muted{color:var(--grey);font-size:13px;text-align:center;padding:22px}
   .hint{font-size:12px;color:var(--grey);margin:-4px 2px 12px;text-align:left}
   .prev{width:100%;max-height:170px;object-fit:contain;border:1px dashed var(--line);border-radius:12px;margin-bottom:12px;background:#faf8f4;display:none}
@@ -112,6 +117,7 @@
   <div class="tabs">
     <button class="tab active" data-tab="dash" onclick="tab('dash')">📊 Tableau de bord</button>
     <button class="tab" data-tab="work" onclick="tab('work')">🏆 Réalisations</button>
+    <button class="tab" data-tab="packs" onclick="tab('packs')">🎁 Packs &amp; prix</button>
     <button class="tab" data-tab="news" onclick="tab('news')">📰 Actualités</button>
     <button class="tab" data-tab="set" onclick="tab('set')">⚙️ Paramètres</button>
   </div>
@@ -138,7 +144,11 @@
           <button type="button" class="on" data-t="site" onclick="setWT('site')">🌐 Site web</button>
           <button type="button" data-t="video" onclick="setWT('video')">🎬 Vidéo</button>
           <button type="button" data-t="logo" onclick="setWT('logo')">✨ Logo</button>
-          <button type="button" data-t="affiche" onclick="setWT('affiche')">🖼️ Affiche</button>
+          <button type="button" data-t="affiche" onclick="setWT('affiche')">🖼️ Affiche / flyer</button>
+          <button type="button" data-t="carte" onclick="setWT('carte')">💳 Carte de visite</button>
+          <button type="button" data-t="presentation" onclick="setWT('presentation')">📊 Présentation</button>
+          <button type="button" data-t="catalogue" onclick="setWT('catalogue')">📒 Catalogue / menu</button>
+          <button type="button" data-t="charte" onclick="setWT('charte')">🎨 Charte graphique</button>
         </div>
         <div class="fld">Titre</div>
         <input id="w-title" placeholder="Ex : Site LEGEC, Logo GAUGEI…">
@@ -160,8 +170,23 @@
         <button type="button" data-f="video" onclick="filterW('video')">Vidéos</button>
         <button type="button" data-f="logo" onclick="filterW('logo')">Logos</button>
         <button type="button" data-f="affiche" onclick="filterW('affiche')">Affiches</button>
+        <button type="button" data-f="carte" onclick="filterW('carte')">Cartes</button>
+        <button type="button" data-f="presentation" onclick="filterW('presentation')">Présentations</button>
+        <button type="button" data-f="catalogue" onclick="filterW('catalogue')">Catalogues</button>
+        <button type="button" data-f="charte" onclick="filterW('charte')">Chartes</button>
       </div>
       <div id="work-list" class="wgrid"><div class="muted">Chargement…</div></div>
+    </section>
+
+    <!-- Packs -->
+    <section id="p-packs" class="panel">
+      <h2 class="sec">Vos packs</h2>
+      <p class="hint" style="margin:0 2px 14px">Modifiez un pack, ajoutez-en un nouveau ou changez un prix, puis touchez « Enregistrer ». Le site (accueil et page Offres) se met à jour tout de suite.</p>
+      <div id="packs-list"></div>
+      <button class="btn ghost" style="margin-bottom:10px" onclick="addPack()">＋ Ajouter un pack</button>
+      <button class="btn" onclick="savePacks()">Enregistrer les packs</button>
+      <div id="pk-msg" class="msg"></div>
+      <p class="hint" style="margin-top:18px;text-align:center"><a href="#" onclick="resetPacks();return false" style="color:var(--grey)">Rétablir les 6 packs d'origine</a></p>
     </section>
 
     <!-- Actualités -->
@@ -192,7 +217,7 @@
       </div>
       <div class="box">
         <h3>Votre site</h3>
-        <p class="hint" style="margin:0">Admin : <b>/admin</b> · Site public : la page d'accueil. Les réalisations et actualités publiées ici apparaîtront sur le site public.</p>
+        <p class="hint" style="margin:0">Admin : <b>/admin</b> · Site public : la page d'accueil. Les réalisations, les packs et les actualités publiés ici apparaissent sur le site public.</p>
       </div>
     </section>
   </main>
@@ -206,7 +231,7 @@ function fdate(d){try{return new Date(d).toLocaleString('fr-FR',{day:'2-digit',m
 
 async function boot(){const {d}=await api('/api/auth/status');if(!d.configured)show('setup');else if(!d.authed)show('login');else openApp();}
 function show(w){$('#gate').classList.remove('hide');$('#app').classList.add('hide');$('#setup').classList.toggle('hide',w!=='setup');$('#login').classList.toggle('hide',w!=='login');if(w==='login')setTimeout(()=>$('#lg-pass').focus(),200);}
-function openApp(){$('#gate').classList.add('hide');$('#app').classList.remove('hide');tab('dash');loadWork();loadNews();startLive();}
+function openApp(){$('#gate').classList.add('hide');$('#app').classList.remove('hide');tab('dash');loadWork();loadNews();loadPacks();startLive();}
 
 async function doSetup(){const p=$('#su-pass').value,p2=$('#su-pass2').value,msg=$('#su-msg');msg.className='msg';
   if(p.length<4){msg.textContent='Au moins 4 caractères.';msg.className='msg err';return;}
@@ -235,14 +260,14 @@ async function pollLive(){const{ok,d}=await api('/api/admin/live');if(!ok)return
 /* réalisations */
 let wtype='site',wfilter='all';
 function setWT(t){wtype=t;document.querySelectorAll('.seg button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  const showUrl=(t==='site'||t==='video');$('#w-url-wrap').style.display=showUrl?'block':'none';
+  const showUrl=(t==='site'||t==='video');const HN={carte:"Ajoutez l'image de la carte de visite (ou une maquette).",presentation:"Ajoutez l'image d'une diapositive (la couverture par exemple).",catalogue:"Ajoutez l'image de la couverture ou d'une page.",charte:"Ajoutez l'image d'une page de la charte."};$('#w-url-wrap').style.display=showUrl?'block':'none';
   $('#w-url-lbl').textContent=t==='video'?'Lien de la vidéo (YouTube, Facebook…)':'Lien du site';
   $('#w-img-lbl').textContent=t==='video'?'Miniature (image, optionnelle)':'Image';
-  $('#w-hint').textContent={site:"Ajoutez une capture d'écran du site + son lien.",video:"Collez le lien de la vidéo. Une miniature rend la présentation plus belle.",logo:"Ajoutez l'image du logo (fond clair ou transparent).",affiche:"Ajoutez l'image de l'affiche."}[t];}
+  $('#w-hint').textContent={site:"Ajoutez une capture d'écran du site + son lien.",video:"Collez le lien de la vidéo. Une miniature rend la présentation plus belle.",logo:"Ajoutez l'image du logo (fond clair ou transparent).",affiche:"Ajoutez l'image de l'affiche ou du flyer."}[t]||HN[t]||'';}
 function filterW(f){wfilter=f;document.querySelectorAll('.seg button[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderWork();}
 let workItems=[];
 async function loadWork(){const{d}=await api('/api/work');workItems=d.items||[];renderWork();}
-function renderWork(){const items=wfilter==='all'?workItems:workItems.filter(x=>x.type===wfilter);const L={site:'Site web',video:'Vidéo',logo:'Logo',affiche:'Affiche'};
+function renderWork(){const items=wfilter==='all'?workItems:workItems.filter(x=>x.type===wfilter);const L={site:'Site web',video:'Vidéo',logo:'Logo',affiche:'Affiche',carte:'Carte de visite',presentation:'Présentation',catalogue:'Catalogue',charte:'Charte'};
   $('#work-list').innerHTML=items.length?items.map(w=>{
     const thumb=w.hasImg?`<img class="thumb" src="/api/work/img/${w.id}" loading="lazy">`:`<div class="ph">${w.type==='video'?'🎬':w.type==='site'?'🌐':'✨'}</div>`;
     const link=w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.url)}</a>`:'';
@@ -252,7 +277,7 @@ function previewImg(){const f=$('#w-file').files[0],p=$('#w-prev');if(!f){p.styl
 async function addWork(){const msg=$('#w-msg');msg.className='msg';const title=$('#w-title').value.trim(),urlv=$('#w-url').value.trim(),f=$('#w-file').files[0];
   if(!title){msg.textContent='Ajoutez un titre.';msg.className='msg err';return;}
   if((wtype==='site'||wtype==='video')&&!urlv&&!f){msg.textContent='Ajoutez au moins un lien ou une image.';msg.className='msg err';return;}
-  if((wtype==='logo'||wtype==='affiche')&&!f){msg.textContent='Ajoutez une image.';msg.className='msg err';return;}
+  if(wtype!=='site'&&wtype!=='video'&&!f){msg.textContent='Ajoutez une image.';msg.className='msg err';return;}
   let dataUrl='';
   try{if(f){msg.textContent='Compression de l\'image…';dataUrl=await compress(f);}}catch(e){msg.textContent='Erreur image.';msg.className='msg err';return;}
   msg.textContent='Publication…';
@@ -260,6 +285,33 @@ async function addWork(){const msg=$('#w-msg');msg.className='msg';const title=$
   if(ok){$('#w-title').value='';$('#w-url').value='';$('#w-file').value='';$('#w-prev').style.display='none';msg.textContent='Publié ✓';msg.className='msg ok';loadWork();}
   else{msg.textContent='Erreur : '+(d.error==='image_too_large'?'image trop lourde':(d.error||''));msg.className='msg err';}}
 async function delWork(id){if(!confirm('Supprimer cette réalisation ?'))return;await api('/api/work/'+id,{method:'DELETE'});loadWork();}
+
+/* packs */
+const PACKS_DEF=[
+ {id:'demarrage',name:'Pack Démarrage',sub:'Se lancer proprement',items:['Logo Essentiel','Site Vitrine','Cartes de visite'],price:'1 390 000',save:'130 000',style:'',tag:''},
+ {id:'visibilite',name:'Pack Visibilité',sub:'Soigner son image, sans site',items:['Logo Pro','1 affiche','1 vidéo pub de 30 s','Boost Facebook'],price:'590 000',save:'110 000',style:'',tag:''},
+ {id:'business',name:'Pack Business',sub:'Vendre en ligne',items:['Logo Pro','Site Pro + e-commerce','1 vidéo pub de 30 s'],price:'1 790 000',save:'260 000',style:'navy',tag:'Le plus choisi'},
+ {id:'restaurant',name:'Pack Restaurant',sub:'Menu + présence en ligne',items:['Logo','Menu / catalogue (10 pages)','Cartes de visite','1 vidéo pub de 30 s'],price:'690 000',save:'90 000',style:'',tag:''},
+ {id:'evenement',name:'Pack Événement',sub:'Faire du bruit le jour J',items:['Affiche grand format','1 vidéo pub de 40 s','Présentation animée','Visuels réseaux sociaux'],price:'890 000',save:'185 000',style:'',tag:''},
+ {id:'premium',name:'Pack Premium 360',sub:"La présence complète d'un groupe",items:['Site Premium','Pack Identité complet','1 vidéo pub de 90 s','Boost Facebook'],price:'3 200 000',save:'400 000',style:'gold',tag:'Le plus complet'}];
+let packs=[];
+async function loadPacks(){const{d}=await api('/api/packs');packs=(d.items&&d.items.length)?d.items:JSON.parse(JSON.stringify(PACKS_DEF));renderPacks();}
+function readPacks(){document.querySelectorAll('#packs-list .pk').forEach((el,i)=>{const g=k=>el.querySelector('[data-k="'+k+'"]').value.trim();
+  packs[i]=Object.assign({},packs[i],{name:g('name'),sub:g('sub'),price:g('price'),save:g('save'),tag:g('tag'),style:g('style'),items:g('items').split('\n').map(x=>x.trim()).filter(Boolean)});});}
+function renderPacks(){$('#packs-list').innerHTML=packs.map((p,i)=>`<div class="pk"><div class="hd"><b>${esc(p.name||'Nouveau pack')}</b><span><button class="mv" onclick="movePack(${i},-1)" title="Monter">↑</button><button class="mv" onclick="movePack(${i},1)" title="Descendre">↓</button> <button class="del" onclick="delPack(${i})">Supprimer</button></span></div>
+  <div class="fld">Nom du pack</div><input data-k="name" value="${esc(p.name)}" placeholder="Ex : Pack Boutique">
+  <div class="fld">Petite phrase</div><input data-k="sub" value="${esc(p.sub)}" placeholder="Ex : Vendre en ligne">
+  <div class="two"><div><div class="fld">Prix (GNF)</div><input data-k="price" value="${esc(p.price)}" placeholder="1 790 000"></div><div><div class="fld">Économie (GNF)</div><input data-k="save" value="${esc(p.save)}" placeholder="260 000"></div></div>
+  <div class="fld">Contenu du pack (une ligne par élément)</div><textarea data-k="items" rows="4">${esc((p.items||[]).join('\n'))}</textarea>
+  <div class="two"><div><div class="fld">Mise en avant</div><select data-k="style"><option value=""${!p.style?' selected':''}>Normal (blanc)</option><option value="navy"${p.style==='navy'?' selected':''}>Bleu marine</option><option value="gold"${p.style==='gold'?' selected':''}>Or</option></select></div><div><div class="fld">Étiquette (facultatif)</div><input data-k="tag" value="${esc(p.tag)}" placeholder="Le plus choisi"></div></div></div>`).join('')||'<div class="muted">Aucun pack.</div>';}
+function addPack(){readPacks();packs.push({id:'',name:'',sub:'',price:'',save:'',tag:'',style:'',items:[]});renderPacks();window.scrollTo(0,document.body.scrollHeight);}
+function delPack(i){if(!confirm('Supprimer ce pack ?'))return;readPacks();packs.splice(i,1);renderPacks();}
+function movePack(i,d){readPacks();const j=i+d;if(j<0||j>=packs.length)return;[packs[i],packs[j]]=[packs[j],packs[i]];renderPacks();}
+async function savePacks(){readPacks();const msg=$('#pk-msg');msg.className='msg';
+  if(packs.some(p=>!p.name||!p.price)){msg.textContent='Chaque pack doit avoir un nom et un prix.';msg.className='msg err';return;}
+  msg.textContent='Enregistrement…';const{ok,d}=await api('/api/packs',{method:'POST',body:JSON.stringify({items:packs})});
+  if(ok){packs=d.items;renderPacks();msg.textContent='Packs enregistrés ✓ Le site est à jour.';msg.className='msg ok';}else{msg.textContent='Erreur : '+(d.error||'');msg.className='msg err';}}
+async function resetPacks(){if(!confirm("Revenir aux 6 packs d'origine ?"))return;await api('/api/packs',{method:'POST',body:JSON.stringify({items:[]})});loadPacks();$('#pk-msg').textContent="Packs d'origine rétablis ✓";$('#pk-msg').className='msg ok';}
 
 /* actualités */
 async function loadNews(){const{d}=await api('/api/news');const items=d.items||[];

@@ -141,7 +141,7 @@ async function handleApi(request, env, url) {
     if (p === "/api/work" && m === "POST") {
       if (!(await sessionValid(request, env))) return json({ error: "unauthorized" }, 401);
       const b = await request.json().catch(() => ({}));
-      const type = ["site", "logo", "affiche", "video"].includes(b.type) ? b.type : "affiche";
+      const type = ["site", "logo", "affiche", "video", "carte", "presentation", "catalogue", "charte", "logiciel"].includes(b.type) ? b.type : "affiche";
       const id = uid(); let hasImg = false;
       if (b.dataUrl && String(b.dataUrl).startsWith("data:image/")) {
         if (String(b.dataUrl).length > 6_000_000) return json({ error: "image_too_large" }, 400);
@@ -167,6 +167,26 @@ async function handleApi(request, env, url) {
       await env.DATA.delete("work:img:" + id);
       await env.DATA.put("work:index", JSON.stringify((await getIndex(env, "work:index")).filter(x => x.id !== id)));
       return json({ ok: true });
+    }
+
+    /* ---- Packs & offres (modifiables depuis l'admin ; vide = packs par défaut du site) ---- */
+    if (p === "/api/packs" && m === "GET") return json({ items: await getIndex(env, "packs:list") });
+    if (p === "/api/packs" && m === "POST") {
+      if (!(await sessionValid(request, env))) return json({ error: "unauthorized" }, 401);
+      const b = await request.json().catch(() => ({}));
+      const src = Array.isArray(b.items) ? b.items.slice(0, 12) : [];
+      const clean = src.map(x => ({
+        id: String(x.id || x.name || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || uid(),
+        name: String(x.name || "").slice(0, 60),
+        sub: String(x.sub || "").slice(0, 90),
+        price: String(x.price || "").slice(0, 30),
+        save: String(x.save || "").slice(0, 30),
+        tag: String(x.tag || "").slice(0, 30),
+        style: ["navy", "gold"].includes(x.style) ? x.style : "",
+        items: (Array.isArray(x.items) ? x.items : []).map(i => String(i).slice(0, 90)).filter(Boolean).slice(0, 10)
+      })).filter(x => x.name);
+      await env.DATA.put("packs:list", JSON.stringify(clean));
+      return json({ ok: true, items: clean });
     }
 
     if (p === "/api/health" && m === "GET") return json({ ok: true, time: Date.now() });
