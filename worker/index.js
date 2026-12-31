@@ -1,7 +1,7 @@
 // Site CGS : enregistre les commandes de collecte et les demandes de devis.
 const CHAMPS = {
-  collecte: ['articles', 'soin', 'jour', 'moment', 'repere'],
-  devis: ['service', 'besoin', 'details'],
+  collecte: ['formule', 'articles', 'jour', 'moment', 'repere'],
+  devis: ['formule', 'besoin', 'details'],
 };
 const rep = (o, status = 200) => Response.json(o, { status, headers: { 'Cache-Control': 'no-store' } });
 const net = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n);
