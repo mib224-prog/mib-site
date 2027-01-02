@@ -1,7 +1,7 @@
 // Terre en 3D derrière l'accueil : vraies images satellite (NASA), tous les pays et leurs indicatifs.
 // Sur l'accueil elle tourne seule et se tourne au doigt ; en plein écran on la contrôle dans tous les sens (js/explorer.js).
 import * as THREE from './three.module.min.js';
-import { initExplorer } from './explorer.js?v=1';
+import { initExplorer } from './explorer.js?v=2';
 
 const hero = document.querySelector('.hero');
 const still = hero && hero.querySelector('.bgi');
@@ -56,9 +56,7 @@ function start() {
     const tilt = new THREE.Group();
     const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), earthMat);
     tilt.add(earth); scene.add(tilt);
-    tilt.rotation.x = 0.15;   // le pôle part vers l'arrière : on voit l'Afrique et l'Europe près de l'horizon
     tilt.rotation.z = 0.16;
-    earth.rotation.y = 4.80;   // départ : l'Afrique de l'Ouest face à nous
 
     const halo = new THREE.Mesh(new THREE.SphereGeometry(1.045, 96, 64), new THREE.ShaderMaterial({
       uniforms: { sun: { value: sun } }, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -109,6 +107,21 @@ function start() {
       camera.updateProjectionMatrix();
     }
     layout();
+    // Départ : la Guinée (+224) posée dans la zone libre de l'accueil, elle y reste un instant puis la Terre se met à tourner.
+    let hold = 0;
+    function home() {
+      const mob = W < 760, lat = 10.6, lng = -10.9, g = hero.querySelector('.gopen'), h = hero.getBoundingClientRect(), m = hero.querySelector('.montage').getBoundingClientRect();
+      const px = mob ? W * 0.68 : Math.min(m.left - h.left + m.width * 0.3, W * 0.72), py = mob ? (g && g.offsetParent ? g.getBoundingClientRect().top - h.top + 16 : H * 0.55) : Math.min(m.bottom - h.top + 42, H - 60);
+      // cherche la rotation qui amène la Guinée à l'endroit voulu de l'écran
+      let best = [1e9, 0.15, 4.9]; const v0 = new THREE.Vector3(), e = new THREE.Euler(), la = lat * Math.PI / 180, lo = lng * Math.PI / 180;
+      camera.updateMatrixWorld();
+      for (let a = -0.9; a <= 0.9; a += 0.02) for (let b = 3.3; b < 6.6; b += 0.02) {
+        v0.set(Math.cos(lo) * Math.cos(la), Math.sin(la), -Math.sin(lo) * Math.cos(la)).applyEuler(e.set(0, b, 0)).applyEuler(e.set(a, 0, tilt.rotation.z));
+        if (v0.dot(camera.position) < 1.1) continue;
+        v0.project(camera); const d = Math.hypot((v0.x + 1) / 2 * W - px, (1 - v0.y) / 2 * H - py); if (d < best[0]) best = [d, a, b];
+      }
+      tilt.rotation.x = best[1]; earth.rotation.y = best[2]; hold = 3.2; vel = 0;
+    }
     new ResizeObserver(() => { if (box === hero) layout(); }).observe(hero);
     window.addEventListener('resize', layout);
 
@@ -120,15 +133,15 @@ function start() {
     window.addEventListener('pointermove', (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.on) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; hero.classList.add('turning'); }
-      const now = performance.now(), da = dx / (D * 0.5) * 1.15;
+      if (!drag.on) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; hold = 0; hero.classList.add('turning'); }
+      const now = performance.now(), da = dx / (D * 0.5) * (W < 760 ? 2.1 : 1.7);
       earth.rotation.y += da; drag.v = da / Math.max((now - drag.t) / 1000, 0.008); drag.t = now; drag.x = e.clientX; drag.y = e.clientY;
     }, { passive: true });
     let moved = 0;
     hero.addEventListener('click', (e) => { if (performance.now() - moved < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
     hero.addEventListener('dragstart', (e) => e.preventDefault());
     canvas.addEventListener('webglcontextlost', () => hero.classList.remove('globe-on'));
-    const end = () => { if (drag && drag.on) moved = performance.now(); if (drag && drag.on) vel = THREE.MathUtils.clamp(drag.v, -2.2, 2.2); drag = null; hero.classList.remove('turning'); };
+    const end = () => { if (drag && drag.on) moved = performance.now(); if (drag && drag.on) vel = THREE.MathUtils.clamp(drag.v, -4, 4); drag = null; hero.classList.remove('turning'); };
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
 
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0 }).observe(hero);
@@ -137,7 +150,7 @@ function start() {
       const dt = Math.min((now - last) / 1000, 0.12); last = now;
       if ((!visible && box === hero) || document.hidden) return;
       if (box !== hero) api.step && api.step(dt);
-      else if (!(drag && drag.on)) { vel += (AUTO - vel) * Math.min(dt * 1.6, 1); earth.rotation.y += vel * dt; }
+      else if (!(drag && drag.on)) { if (hold > 0) hold -= dt; else vel += (AUTO - vel) * Math.min(dt * 1.2, 1); earth.rotation.y += vel * dt; }
       stars.rotation.y += dt * 0.004; stars.material.uniforms.time.value = now / 1000;
       renderer.render(scene, camera);
       api.draw && api.draw(now, dt);
@@ -153,6 +166,7 @@ function start() {
       setBox(b) { box = b || hero; earthMat.uniforms.full.value = box === hero ? 0 : 1; layout(); },
       get full() { return box !== hero; }
     }));
+    api.home = home; home();
     window.__globe = api;
     initExplorer(api);
   }).catch(() => {});

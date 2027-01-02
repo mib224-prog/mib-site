@@ -9,10 +9,10 @@ export function initExplorer(G) {
   const at = (lat, lng, r = 1) => { const a = lat * DEG, l = lng * DEG; return new THREE.Vector3(r * Math.cos(l) * Math.cos(a), r * Math.sin(a), -r * Math.sin(l) * Math.cos(a)); };
 
   Promise.all([
-    fetch('assets/globe/pays.json?v=1').then((r) => r.json()),
+    fetch('assets/globe/pays.json?v=2').then((r) => r.json()),
     fetch('assets/globe/frontieres.bin?v=1').then((r) => r.arrayBuffer())
   ]).then(([rows, buf]) => {
-    const P = rows.map((r, i) => ({ id: i + 1, cc: r[0], nom: r[1], code: r[2], cap: r[3], lat: r[4], lng: r[5], area: r[6], tz: r[7], un: r[8], v: at(r[4], r[5]), key: norm(r[1]), on: 0 }));
+    const P = rows.map((r, i) => ({ id: i + 1, cc: r[0], nom: r[1], code: r[2], cap: r[3], lat: r[4], lng: r[5], area: r[6], tz: r[7], un: r[8], pop: r[9], lan: r[10], mon: r[11], v: at(r[4], r[5]), key: norm(r[1]), on: 0 }));
     const GN = P.find((p) => p.cc === 'GN');
     const order = P.slice().sort((a, b) => (b === GN) - (a === GN) || b.area - a.area);
 
@@ -92,15 +92,15 @@ export function initExplorer(G) {
         <div class="gx-b"><div class="gx-hint"><span>${matchMedia('(pointer:coarse)').matches ? 'Tournez avec le doigt, écartez deux doigts pour zoomer, touchez un pays.' : 'Faites glisser pour tourner, utilisez la molette pour zoomer, cliquez sur un pays.'}</span><button class="gx-play">Jouer : trouvez le pays</button></div><div class="gx-card" hidden aria-live="polite"></div></div>`;
       document.body.appendChild(ui);
       const v = $('.gx-v');
-      v.addEventListener('pointerdown', (e) => { v.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 1) { moved = 0; vx = vy = 0; } else moved = 99; pinch = 0; tgt = null; idle = 0; $('input').blur(); });
+      v.addEventListener('pointerdown', (e) => { v.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 1) { moved = 0; vx = vy = 0; } else moved = 99; pinch = 0; stopIntro(); tgt = null; idle = 0; $('input').blur(); });
       v.addEventListener('pointermove', (e) => {
         const p = ptr.get(e.pointerId); if (!p) return;
         const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; idle = 0;
         if (ptr.size === 2) { const [m, n] = [...ptr.values()], d = Math.hypot(m.x - n.x, m.y - n.y); if (pinch) zoomTo(G.zoom * d / pinch); pinch = d; return; }
         moved += Math.hypot(dx, dy); if (moved < 7) return;
-        const k = 2 / (G.D * G.zoom); turn(dx * k, dy * k); vx = dx * k * 60; vy = dy * k * 60; p.t = performance.now();
+        const k = (G.zoom < 2 ? 3.6 : 2.9) / (G.D * G.zoom), t = performance.now(), d = Math.max((t - (p.t || t - 16)) / 1000, 0.008); turn(dx * k, dy * k); vx = vx * 0.5 + dx * k / d * 0.5; vy = vy * 0.5 + dy * k / d * 0.5; p.t = t;
       });
-      const up = (e) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); pinch = 0; if (!p) return; if (!p.t || performance.now() - p.t > 90) vx = vy = 0; if (e.type === 'pointerup' && moved < 7 && !ptr.size) tap(e.clientX, e.clientY); };
+      const up = (e) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); pinch = 0; if (!p) return; if (!p.t || performance.now() - p.t > 90) vx = vy = 0; vx = Math.max(-7, Math.min(7, vx)); vy = Math.max(-5, Math.min(5, vy)); if (e.type === 'pointerup' && moved < 7 && !ptr.size) tap(e.clientX, e.clientY); };
       v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
       v.addEventListener('wheel', (e) => { e.preventDefault(); zoomTo(G.zoom * Math.exp(-e.deltaY * 0.0015)); idle = 0; }, { passive: false });
       ui.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -122,16 +122,19 @@ export function initExplorer(G) {
     }
     let zTo = 0;
     function zoomTo(z) { zTo = 0; G.zoom = Math.max(1, Math.min(6, z)); }
-    function turn(dx, dy) { earth.rotation.y += dx; tilt.rotation.x = Math.max(-1.35, Math.min(1.35, tilt.rotation.x + dy)); }
+    function turn(dx, dy) { earth.rotation.y += dx; tilt.rotation.x = Math.max(-1.5, Math.min(1.5, tilt.rotation.x + dy)); }
 
+    let intro = 0;
+    function stopIntro() { if (intro > 0) { intro = 0; if (!sel) light(null); } }
     G.step = (dt) => {
       idle += dt;
+      if (intro > 0) { intro -= dt; if (intro <= 0) { intro = 0; if (!sel && !game) { light(null); zTo = 1; } } else if (!sel) return; }
       if (zTo) { const z = G.zoom + (zTo - G.zoom) * Math.min(dt * 7, 1); G.zoom = z; if (Math.abs(z - zTo) < 0.01) zTo = 0; }
       if (tgt) {
         const k = Math.min(dt * 3.6, 1); let d = (tgt.y - earth.rotation.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
         earth.rotation.y += d * k; tilt.rotation.x += (tgt.x - tilt.rotation.x) * k; if (Math.abs(d) < 0.002 && Math.abs(tgt.x - tilt.rotation.x) < 0.002) tgt = null;
       } else if (!ptr.size) {
-        const k = Math.exp(-dt * 2.6); turn(vx * dt, vy * dt); vx *= k; vy *= k;
+        const k = Math.exp(-dt * 1.9); turn(vx * dt, vy * dt); vx *= k; vy *= k;
         if (!sel && !game && idle > 0.5 && G.zoom < 2.2) earth.rotation.y += G.AUTO * Math.min((idle - 0.5) / 1.5, 1) * dt;
       }
       if (arc && arcT < 1) { arcT = Math.min(1, arcT + dt / 1.3); arc.geometry.setDrawRange(0, Math.round(arcT * 96) * 36); }
@@ -154,10 +157,11 @@ export function initExplorer(G) {
     }
     const heure = (p) => { try { return new Intl.DateTimeFormat('fr-FR', { timeZone: p.tz, hour: '2-digit', minute: '2-digit', weekday: 'long' }).format(new Date()).replace(/ à /, ' '); } catch (e) { return ''; } };
     const km = (p) => { const s = Math.sin((p.lat - CKY.lat) * DEG / 2), t = Math.sin((p.lng - CKY.lng) * DEG / 2); return 12742 * Math.asin(Math.sqrt(s * s + Math.cos(p.lat * DEG) * Math.cos(CKY.lat * DEG) * t * t)); };
-    function fly(p) { vx = vy = 0; tgt = { y: -Math.PI / 2 - p.lng * DEG, x: Math.max(-1.35, Math.min(1.35, p.lat * DEG)) }; const z = p.area > 3e6 ? 1.15 : p.area > 3e5 ? 1.7 : p.area > 2e4 ? 2.6 : 3.6; zTo = z; }
+    function fly(p) { vx = vy = 0; tgt = { y: -Math.PI / 2 - p.lng * DEG, x: Math.max(-1.5, Math.min(1.5, p.lat * DEG)) }; const z = p.area > 3e6 ? 1.15 : p.area > 3e5 ? 1.7 : p.area > 2e4 ? 2.6 : 3.6; zTo = z; }
     function light(p, c) { mat.uniforms.sel.value = p ? p.id : -1; mat.uniforms.selC.value.set(...(c || [1, 0.76, 0.3])); }
     function noArc() { if (arc) { earth.remove(arc); arc.geometry.dispose(); arc.material.dispose(); arc = null; } }
     function select(p) {
+      intro = 0;
       sel = p; clock = 0; fly(p); light(p); noArc(); G.cyK = G.W < 760 ? 0.4 : 0.5;
       if (p !== GN) {
         const A = at(CKY.lat, CKY.lng), B = p.v, an = A.angleTo(B), pts = [];
@@ -167,7 +171,7 @@ export function initExplorer(G) {
       }
       const c = $('.gx-card'), msg = encodeURIComponent(p === GN ? 'Bonjour MIB, je voudrais un devis.' : `Bonjour MIB, je vous contacte depuis ce pays : ${p.nom}. Je voudrais un devis.`);
       c.innerHTML = `<button class="gx-c" aria-label="Fermer la fiche">&times;</button><div class="gx-h"><img src="assets/flags/${p.cc.toLowerCase()}.svg" alt="" width="56" height="42"><div><h3>${p.nom}</h3><strong>${p.code}</strong></div></div>
-        <dl>${p.cap ? `<div><dt>Capitale</dt><dd>${p.cap}</dd></div>` : ''}<div><dt>Heure locale</dt><dd class="gx-time">${heure(p)}</dd></div><div><dt>${p === GN ? 'Chez nous' : 'Depuis Conakry'}</dt><dd>${p === GN ? 'MIB Creative Agency' : 'environ ' + nb(Math.round(km(p) / 10) * 10) + ' km'}</dd></div></dl>
+        <dl>${[['Population', p.pop], ['Capitale', p.cap], ['Monnaie', p.mon], [p.lan.includes(',') ? 'Langues' : 'Langue', p.lan], ['Heure locale', heure(p), 'gx-time'], p === GN ? ['Chez nous', 'MIB Creative Agency'] : ['Depuis Conakry', `environ ${nb(Math.round(km(p) / 10) * 10)} km`]].filter((d) => d[1]).map((d) => `<div><dt>${d[0]}</dt><dd${d[2] ? ` class="${d[2]}"` : ''}>${d[1]}</dd></div>`).join('')}</dl>
         <a class="btn btn-g" href="https://wa.me/224620479034?text=${msg}" target="_blank" rel="noopener">Un projet ? Écrivez-nous</a>`;
       c.hidden = false; $('.gx-hint').hidden = true; c.querySelector('.gx-c').addEventListener('click', unselect);
     }
@@ -176,6 +180,7 @@ export function initExplorer(G) {
     // ---------- jeu ----------
     const pool = P.filter((p) => p.un && p.area > 90000), afr = new Set('GN SN ML CI NG GH MA DZ TN EG ET KE TZ MG AO CM CD CG GA NE TD SD ZA MZ ZM BF MR LY SO NA BW ZW UG'.split(' '));
     function startGame() {
+      intro = 0;
       unselect(); const mix = (l) => l.map((p) => [Math.random(), p]).sort((m, n) => m[0] - n[0]).map((m) => m[1]);
       game = { q: mix([...mix(pool.filter((p) => afr.has(p.cc))).slice(0, 2), ...mix(pool.filter((p) => !afr.has(p.cc))).slice(0, 3)]), i: 0, ok: 0, reveal: false }; ask();
     }
@@ -196,17 +201,18 @@ export function initExplorer(G) {
     // ---------- ouvrir / fermer ----------
     function open() {
       if (G.full) return; if (!ui) build(); opener = document.activeElement;
-      if (!img) { img = new Image(); img.onload = () => { const t = new THREE.Texture(img); t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; mat.uniforms.ids.value = t; }; img.src = 'assets/globe/pays.png?v=1'; }
+      if (!img) { img = new Image(); img.onload = () => { const t = new THREE.Texture(img); t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; mat.uniforms.ids.value = t; }; img.src = 'assets/globe/pays.png?v=2'; }
       homeTilt = [tilt.rotation.x, tilt.rotation.z]; tilt.rotation.z = 0; zTo = 0; G.zoom = 1; G.cyK = 0.5; lineMat.opacity = 0.62;
       ui.classList.add('open'); document.documentElement.classList.add('gx-lock'); $('.gx-v').append(G.canvas, lab); G.setBox(ui); idle = 0; blockT = 0; prevShown.clear();
       try { history.pushState({ gx: 1 }, ''); fromHist = true; } catch (e) { fromHist = false; }
-      tgt = { y: -Math.PI / 2 + 8 * DEG, x: 12 * DEG };   // on arrive sur l'Afrique de l'Ouest
+      earth.rotation.y = -Math.PI / 2 - GN.lng * DEG; tilt.rotation.x = GN.lat * DEG;   // on tombe toujours sur la Guinée (+224)
+      G.zoom = 1.55; intro = 2.6; light(GN); tgt = null; vx = vy = 0;
       $('.gx-x').focus({ preventScroll: true });
     }
     function close(pop) {
-      if (!G.full) return; game = null; unselect(); ptr.clear(); tgt = null; zTo = 0; vx = vy = 0;
+      if (!G.full) return; intro = 0; game = null; unselect(); ptr.clear(); tgt = null; zTo = 0; vx = vy = 0;
       ui.classList.remove('open'); document.documentElement.classList.remove('gx-lock'); hero.insertBefore(G.canvas, hero.firstChild); G.canvas.after(lab);
-      [tilt.rotation.x, tilt.rotation.z] = homeTilt; lineMat.opacity = 0.34; G.zoom = 1; G.setBox(null); blockT = 0; prevShown.clear();
+      [tilt.rotation.x, tilt.rotation.z] = homeTilt; lineMat.opacity = 0.34; G.zoom = 1; G.setBox(null); blockT = 0; prevShown.clear(); G.home();
       if (fromHist && pop !== true) history.back(); fromHist = false; opener && opener.focus && opener.focus({ preventScroll: true });
     }
     window.addEventListener('popstate', () => close(true));
