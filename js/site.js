@@ -1,23 +1,25 @@
 // ===== MIB Creative Agency — script partagé =====
 /* ---------- Données : services & packs (les packs peuvent être modifiés depuis l'admin) ---------- */
 var MIB_SERVICES=[
- {k:'site',t:'Sites web',d:'Du site vitrine au site premium avec boutique et espace de gestion. Rapide, sécurisé, visible sur Google.',pl:'À partir de',p:'1 290 000 GNF',h:'sites-web.html'},
- {k:'video',t:'Vidéos publicitaires',d:'Motion design et voix off pro : des spots rythmés qui accrochent dès la première seconde.',pl:'À partir de',p:'250 000 GNF',h:'videos.html'},
- {k:'logo',t:'Logos & identité',d:'Un logo pensé comme une vraie marque, livré avec ses déclinaisons et ses fichiers sources.',pl:'À partir de',p:'150 000 GNF',h:'logos.html'},
- {k:'affiche',t:'Affiches & flyers',d:'Promos, annonces, événements et grand format : des visuels qui se remarquent et qui vendent.',pl:'À partir de',p:'90 000 GNF',h:'affiches.html'},
- {k:'carte',t:'Cartes de visite',d:'Design recto-verso prêt à imprimer, à vos couleurs. Avec ou sans QR code de contact.',pl:'À partir de',p:'80 000 GNF',h:'devis.html?s=carte'},
- {k:'pres',t:'Présentations animées',d:'Des diapositives animées pour vos forums, réunions et investisseurs.',pl:'Par diapositive',p:'25 000 GNF',h:'presentations.html'},
- {k:'cat',t:'Catalogues & menus',d:'Catalogue produits ou menu de restaurant, mis en page à vos couleurs. Couverture offerte.',pl:'Par page, dès',p:'30 000 GNF',h:'devis.html?s=catalogue'},
- {k:'charte',t:'Charte graphique',d:'Couleurs, typographies, règles d\'usage : le guide complet de votre marque, en PDF.',pl:'Charte seule',p:'250 000 GNF',h:'devis.html?s=logo&opt=charte'},
+ {k:'site',t:'Sites web',d:'Du site vitrine au site premium avec boutique et espace de gestion. Rapide, sécurisé, visible sur Google.',pl:'À partir de',p:'1 900 000 GNF',h:'sites-web.html'},
+ {k:'video',t:'Vidéos publicitaires',d:'Motion design et voix off pro : des spots rythmés qui accrochent dès la première seconde.',pl:'À partir de',p:'500 000 GNF',h:'videos.html'},
+ {k:'logo',t:'Logos & identité',d:'Un logo pensé comme une vraie marque, livré avec ses déclinaisons et ses fichiers sources.',pl:'À partir de',p:'300 000 GNF',h:'logos.html'},
+ {k:'affiche',t:'Affiches & flyers',d:'Promos, annonces, événements et grand format : des visuels qui se remarquent et qui vendent.',pl:'À partir de',p:'150 000 GNF',h:'affiches.html'},
+ {k:'carte',t:'Cartes de visite',d:'Design recto-verso prêt à imprimer, à vos couleurs. Avec ou sans QR code de contact.',pl:'À partir de',p:'100 000 GNF',h:'devis.html?s=carte'},
+ {k:'pres',t:'Présentations animées',d:'Des diapositives animées pour vos forums, réunions et investisseurs.',pl:'Par diapositive',p:'35 000 GNF',h:'presentations.html'},
+ {k:'cat',t:'Catalogues & menus',d:'Catalogue produits ou menu de restaurant, mis en page à vos couleurs. Couverture offerte.',pl:'Par page, dès',p:'40 000 GNF',h:'devis.html?s=catalogue'},
+ {k:'charte',t:'Charte graphique',d:'Couleurs, typographies, règles d\'usage : le guide complet de votre marque, en PDF.',pl:'Charte seule',p:'400 000 GNF',h:'devis.html?s=logo&opt=charte'},
+ {k:'social',t:'Réseaux sociaux',d:'Chaque mois, des publications créées et publiées pour vous : affiches, vidéos et boost Facebook.',pl:'Par mois, dès',p:'500 000 GNF',h:'offres.html#abonnements'},
+ {k:'maint',t:'Maintenance & refonte',d:'On garde votre site à jour, rapide et sécurisé. Et on refait à neuf un site qui a vieilli.',pl:'Par mois, dès',p:'250 000 GNF',h:'offres.html#abonnements'},
  {k:'soft',t:'Logiciels & applications',d:'Applications de gestion, de vente et d\'automatisation, conçues pour votre activité. Web ou mobile.',pl:'Sur mesure',p:'Sur devis',h:'devis.html?s=logiciel'}
 ];
 var MIB_PACKS=[
- {id:'demarrage',name:'Pack Démarrage',sub:'Se lancer proprement',items:['Logo Essentiel','Site Vitrine','Cartes de visite'],price:'1 390 000',save:'130 000',style:''},
- {id:'visibilite',name:'Pack Visibilité',sub:'Soigner son image, sans site',items:['Logo Pro','1 affiche','1 vidéo pub de 30 s','Boost Facebook'],price:'590 000',save:'110 000',style:''},
- {id:'business',name:'Pack Business',sub:'Vendre en ligne',items:['Logo Pro','Site Pro + e-commerce','1 vidéo pub de 30 s'],price:'1 790 000',save:'260 000',style:'navy',tag:'Le plus choisi'},
- {id:'restaurant',name:'Pack Restaurant',sub:'Menu + présence en ligne',items:['Logo','Menu / catalogue (10 pages)','Cartes de visite','1 vidéo pub de 30 s'],price:'690 000',save:'90 000',style:''},
- {id:'evenement',name:'Pack Événement',sub:'Faire du bruit le jour J',items:['Affiche grand format','1 vidéo pub de 40 s','Présentation animée','Visuels réseaux sociaux'],price:'890 000',save:'185 000',style:''},
- {id:'premium',name:'Pack Premium 360',sub:'La présence complète d\'un groupe',items:['Site Premium','Pack Identité complet','1 vidéo pub de 90 s','Boost Facebook'],price:'3 200 000',save:'400 000',style:'gold',tag:'Le plus complet'}
+ {id:'demarrage',name:'Pack Démarrage',sub:'Se lancer proprement',items:['Logo Essentiel','Site Vitrine','Cartes de visite'],price:'2 090 000',save:'210 000',style:''},
+ {id:'visibilite',name:'Pack Visibilité',sub:'Soigner son image, sans site',items:['Logo Pro','1 affiche','1 vidéo pub de 30 s','Boost Facebook'],price:'1 090 000',save:'210 000',style:''},
+ {id:'business',name:'Pack Business',sub:'Vendre en ligne',items:['Logo Pro','Site Pro + e-commerce','1 vidéo pub de 30 s'],price:'3 490 000',save:'510 000',style:'navy',tag:'Le plus choisi'},
+ {id:'restaurant',name:'Pack Restaurant',sub:'Menu + présence en ligne',items:['Logo','Menu / catalogue (10 pages)','Cartes de visite','1 vidéo pub de 30 s'],price:'1 150 000',save:'150 000',style:''},
+ {id:'evenement',name:'Pack Événement',sub:'Faire du bruit le jour J',items:['Affiche grand format','1 vidéo pub de 40 s','Présentation animée','Visuels réseaux sociaux'],price:'1 290 000',save:'210 000',style:''},
+ {id:'premium',name:'Pack Premium 360',sub:'La présence complète d\'un groupe',items:['Site Premium','Pack Identité complet','1 vidéo pub de 90 s','Boost Facebook'],price:'5 900 000',save:'850 000',style:'gold',tag:'Le plus complet'}
 ];
 function mibEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function mibRenderServices(){
