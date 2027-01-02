@@ -1,0 +1,135 @@
+// Terre en 3D derrière l'accueil : vraies images satellite (NASA), rotation lente, on peut la faire tourner au doigt.
+import * as THREE from './three.module.min.js';
+
+const hero = document.querySelector('.hero');
+const still = hero && hero.querySelector('.bgi');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function start() {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'globe';
+  canvas.setAttribute('aria-hidden', 'true');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' }); }
+  catch (e) { return; }
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  renderer.setClearColor(0x030813, 1);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+
+  const loader = new THREE.TextureLoader();
+  const tex = (u) => new Promise((ok, ko) => loader.load(u, (t) => {
+    t.colorSpace = THREE.NoColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    t.wrapS = THREE.RepeatWrapping; ok(t);
+  }, undefined, ko));
+
+  Promise.all([tex('assets/globe/nuit.jpg'), tex('assets/globe/jour.jpg')]).then(([night, day]) => {
+    const sun = new THREE.Vector3(0.62, 0.50, -0.60).normalize();
+    const earthMat = new THREE.ShaderMaterial({
+      uniforms: { night: { value: night }, day: { value: day }, sun: { value: sun } },
+      vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+        void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: `uniform sampler2D night; uniform sampler2D day; uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+        void main(){
+          vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vP);
+          float d=dot(n,sun);
+          vec3 nt=texture2D(night,vUv).rgb;
+          vec3 nightC=nt*1.12;
+          vec3 dy=texture2D(day,vUv).rgb;
+          float k=smoothstep(-0.12,0.32,d);
+          vec3 dayC=dy*(0.18+1.25*max(d,0.0));
+          vec3 col=mix(nightC,dayC,k);
+          float f=pow(1.0-max(dot(n,v),0.0),3.2);
+          col+=vec3(0.22,0.46,1.0)*f*(0.30+1.25*k);
+          col+=vec3(1.0,0.72,0.42)*pow(f,2.2)*smoothstep(0.0,0.22,d)*(1.0-smoothstep(0.22,0.7,d))*0.9;
+          gl_FragColor=vec4(col,1.0);
+        }`
+    });
+    const tilt = new THREE.Group();
+    const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), earthMat);
+    tilt.add(earth); scene.add(tilt);
+    tilt.rotation.x = 0.15;   // le pôle part vers l'arrière : on voit l'Afrique et l'Europe près de l'horizon
+    tilt.rotation.z = 0.16;
+    earth.rotation.y = 4.80;   // départ : l'Afrique de l'Ouest face à nous
+
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(1.045, 96, 64), new THREE.ShaderMaterial({
+      uniforms: { sun: { value: sun } }, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: `uniform vec3 sun; varying vec3 vN; varying vec3 vP;
+        void main(){ vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vP);
+          float i=pow(clamp(-dot(n,v)/0.29,0.0,1.0),2.2);
+          float s=0.30+1.5*smoothstep(-0.45,0.5,dot(n,sun));
+          gl_FragColor=vec4(vec3(0.24,0.52,1.0)*i*s,i*s); }`
+    }));
+    scene.add(halo);
+
+    // étoiles
+    const N = 4200, pos = new Float32Array(N * 3), colr = new Float32Array(N * 3), siz = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 120, q = Math.sqrt(1 - u * u);
+      pos[i * 3] = r * q * Math.cos(a); pos[i * 3 + 1] = r * u; pos[i * 3 + 2] = r * q * Math.sin(a);
+      const m = Math.pow(Math.random(), 2.4), t = Math.random();
+      const c = t < 0.72 ? [1, 1, 1] : t < 0.88 ? [0.72, 0.82, 1] : [1, 0.86, 0.62];
+      const b = 0.7 + 0.3 * m; colr[i * 3] = c[0] * b; colr[i * 3 + 1] = c[1] * b; colr[i * 3 + 2] = c[2] * b;
+      siz[i] = 1.3 + 2.6 * m;
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.BufferAttribute(colr, 3)); sg.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+    const stars = new THREE.Points(sg, new THREE.ShaderMaterial({
+      uniforms: { pr: { value: 1 }, time: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `attribute float size; attribute vec3 color; uniform float pr; uniform float time; varying vec3 vC;
+        void main(){ float tw=0.82+0.18*sin(time*1.3+position.x*0.7+position.y*1.3); vC=color*tw; gl_PointSize=size*pr; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader: `varying vec3 vC; void main(){ float d=length(gl_PointCoord-0.5); float a=smoothstep(0.5,0.05,d); gl_FragColor=vec4(vC*a,a); }`
+    }));
+    scene.add(stars);
+
+    let W = 0, H = 0, D = 1;
+    function layout() {
+      W = hero.clientWidth; H = hero.clientHeight;
+      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
+      stars.material.uniforms.pr.value = pr;
+      const mob = W < 760;
+      D = mob ? Math.max(W * 2.1, 780) : Math.max(W * 1.02, H * 1.5);
+      const cx = mob ? W * 0.5 : W * 0.56, cy = (mob ? H * 0.36 : H * 0.17) + D / 2;
+      const dist = (H / D) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      camera.aspect = W / H; camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
+      camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+      camera.updateProjectionMatrix();
+    }
+    layout();
+    new ResizeObserver(layout).observe(hero);
+
+    // rotation : lente toute seule, au doigt quand on la touche
+    const AUTO = 0.028;            // rad/s, environ un tour en 3 min 45
+    let vel = AUTO, drag = null, visible = true, last = performance.now();
+    const skip = (t) => t.closest && t.closest('a,button,input,.montage,header,.drawer');
+    hero.addEventListener('pointerdown', (e) => { if (skip(e.target)) return; drag = { x: e.clientX, y: e.clientY, on: false, t: performance.now(), v: 0 }; });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return; drag.on = true; hero.classList.add('turning'); }
+      const now = performance.now(), da = dx / (D * 0.5) * 1.15;
+      earth.rotation.y += da; drag.v = da / Math.max((now - drag.t) / 1000, 0.008); drag.t = now; drag.x = e.clientX; drag.y = e.clientY;
+    }, { passive: true });
+    const end = () => { if (drag && drag.on) vel = THREE.MathUtils.clamp(drag.v, -2.2, 2.2); drag = null; hero.classList.remove('turning'); };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+
+    new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0 }).observe(hero);
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      if (!visible || document.hidden) return;
+      if (!(drag && drag.on)) { vel += (AUTO - vel) * Math.min(dt * 1.6, 1); earth.rotation.y += vel * dt; }
+      stars.rotation.y += dt * 0.004; stars.material.uniforms.time.value = now / 1000;
+      renderer.render(scene, camera);
+    }
+    renderer.render(scene, camera);
+    hero.insertBefore(canvas, hero.firstChild);
+    requestAnimationFrame(() => { hero.classList.add('globe-on'); requestAnimationFrame(tick); });
+    window.__globe = { earth, tilt, camera, renderer, scene, layout };
+  }).catch(() => {});
+}
+if (hero && !reduce) {
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+}
