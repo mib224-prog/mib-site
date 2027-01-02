@@ -1,5 +1,7 @@
-// Terre en 3D derrière l'accueil : vraies images satellite (NASA), rotation lente, on peut la faire tourner au doigt.
+// Terre en 3D derrière l'accueil : vraies images satellite (NASA), tous les pays et leurs indicatifs.
+// Sur l'accueil elle tourne seule et se tourne au doigt ; en plein écran on la contrôle dans tous les sens (js/explorer.js).
 import * as THREE from './three.module.min.js';
+import { initExplorer } from './explorer.js?v=1';
 
 const hero = document.querySelector('.hero');
 const still = hero && hero.querySelector('.bgi');
@@ -26,19 +28,25 @@ function start() {
   Promise.all([tex('assets/globe/nuit.jpg'), tex('assets/globe/jour.jpg')]).then(([night, day]) => {
     const sun = new THREE.Vector3(0.62, 0.50, -0.60).normalize();
     const earthMat = new THREE.ShaderMaterial({
-      uniforms: { night: { value: night }, day: { value: day }, sun: { value: sun } },
+      uniforms: { night: { value: night }, day: { value: day }, sun: { value: sun }, ids: { value: null }, sel: { value: -1 }, selC: { value: new THREE.Vector3(1.0, 0.76, 0.3) }, full: { value: 0 } },
       vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP;
         void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-      fragmentShader: `uniform sampler2D night; uniform sampler2D day; uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+      fragmentShader: `uniform sampler2D ids; uniform float sel; uniform vec3 selC; uniform float full; uniform sampler2D night; uniform sampler2D day; uniform vec3 sun; varying vec2 vUv; varying vec3 vN; varying vec3 vP;
         void main(){
           vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vP);
           float d=dot(n,sun);
           vec3 nt=texture2D(night,vUv).rgb;
           vec3 nightC=nt*1.12;
           vec3 dy=texture2D(day,vUv).rgb;
-          float k=smoothstep(-0.12,0.32,d);
+          float k=smoothstep(-0.12,0.32,d)*(1.0-full);
           vec3 dayC=dy*(0.18+1.25*max(d,0.0));
           vec3 col=mix(nightC,dayC,k);
+          if(full>0.5) col=col*1.25+vec3(0.0,0.012,0.03);
+          if(sel>0.5){
+            vec2 px=vec2(1.0/4096.0,1.0/2048.0); float a=0.0;
+            for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) a+=step(abs(texture2D(ids,vUv+vec2(float(i),float(j))*px*0.7).r*255.0-sel),0.5);
+            col=mix(col,col*0.6+selC*0.52,a/9.0);
+          }
           float f=pow(1.0-max(dot(n,v),0.0),3.2);
           col+=vec3(0.22,0.46,1.0)*f*(0.30+1.25*k);
           col+=vec3(1.0,0.72,0.42)*pow(f,2.2)*smoothstep(0.0,0.22,d)*(1.0-smoothstep(0.22,0.7,d))*0.9;
@@ -84,21 +92,25 @@ function start() {
     scene.add(stars);
 
     let W = 0, H = 0, D = 1;
+    let box = hero, zoom = 1, cyK = 0.5;
+    const api = {};
     function layout() {
-      W = hero.clientWidth; H = hero.clientHeight;
+      W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
       const pr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
       stars.material.uniforms.pr.value = pr;
-      const mob = W < 760;
-      D = mob ? Math.max(W * 2.1, 780) : Math.max(W * 1.02, H * 1.5);
-      const cx = mob ? W * 0.5 : W * 0.56, cy = (mob ? H * 0.36 : H * 0.17) + D / 2;
+      const mob = W < 760, full = box !== hero;
+      D = full ? Math.min(W * 0.9, H * 0.72) : mob ? Math.max(W * 2.1, 780) : Math.max(W * 1.02, H * 1.5);
+      const cx = full ? W * 0.5 : mob ? W * 0.5 : W * 0.56, cy = full ? H * cyK : (mob ? H * 0.36 : H * 0.17) + D / 2;
+      camera.zoom = full ? zoom : 1;
       const dist = (H / D) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       camera.aspect = W / H; camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
       camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
       camera.updateProjectionMatrix();
     }
     layout();
-    new ResizeObserver(layout).observe(hero);
+    new ResizeObserver(() => { if (box === hero) layout(); }).observe(hero);
+    window.addEventListener('resize', layout);
 
     // rotation : lente toute seule, au doigt quand on la touche
     const AUTO = reduce ? 0.045 : 0.09;   // rad/s, environ un tour en 70 s (deux fois moins vite si « Réduire les animations »)
@@ -123,15 +135,26 @@ function start() {
     function tick(now) {
       requestAnimationFrame(tick);
       const dt = Math.min((now - last) / 1000, 0.12); last = now;
-      if (!visible || document.hidden) return;
-      if (!(drag && drag.on)) { vel += (AUTO - vel) * Math.min(dt * 1.6, 1); earth.rotation.y += vel * dt; }
+      if ((!visible && box === hero) || document.hidden) return;
+      if (box !== hero) api.step && api.step(dt);
+      else if (!(drag && drag.on)) { vel += (AUTO - vel) * Math.min(dt * 1.6, 1); earth.rotation.y += vel * dt; }
       stars.rotation.y += dt * 0.004; stars.material.uniforms.time.value = now / 1000;
       renderer.render(scene, camera);
+      api.draw && api.draw(now, dt);
     }
     renderer.render(scene, camera);
     hero.insertBefore(canvas, hero.firstChild);
     requestAnimationFrame(() => { hero.classList.add('globe-on'); requestAnimationFrame(tick); });
-    window.__globe = { earth, tilt, camera, renderer, scene, layout };
+    Object.defineProperties(api, Object.getOwnPropertyDescriptors({
+      THREE, hero, canvas, scene, earth, tilt, camera, mat: earthMat, layout, AUTO,
+      get W() { return W; }, get H() { return H; }, get D() { return D; },
+      get zoom() { return zoom; }, set zoom(z) { zoom = z; layout(); },
+      get cyK() { return cyK; }, set cyK(v) { cyK = v; layout(); },
+      setBox(b) { box = b || hero; earthMat.uniforms.full.value = box === hero ? 0 : 1; layout(); },
+      get full() { return box !== hero; }
+    }));
+    window.__globe = api;
+    initExplorer(api);
   }).catch(() => {});
 }
 if (hero) start();

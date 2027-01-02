@@ -67,6 +67,41 @@
 .hero .wrap a,.hero .wrap button{cursor:pointer}
 @media(max-width:920px){.hero.globe-on .ov{background:linear-gradient(180deg,rgba(4,10,22,.86) 0%,rgba(4,10,22,.7) 34%,rgba(5,12,26,.18) 52%,rgba(5,12,26,0) 100%)}}
 </style>
+<style>
+.hero canvas.globe-lab{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+.hero.globe-on canvas.globe-lab{opacity:1}
+.gopen{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 2px;font:700 15px 'Plus Jakarta Sans',sans-serif;color:var(--gold3);background:none;border:0;border-bottom:1.5px solid rgba(231,200,120,.5);cursor:pointer}
+.gopen[hidden]{display:none}.gopen svg{width:20px;height:20px}.gopen:hover{border-color:var(--gold3)}
+.gx-lock,.gx-lock body{overflow:hidden}
+.gx{position:fixed;inset:0;z-index:600;display:none;color:#fff;background:#030813;overflow:hidden;-webkit-user-select:none;user-select:none}
+.gx.open{display:block}
+.gx-v{position:absolute;inset:0;touch-action:none;cursor:grab}.gx-v:active{cursor:grabbing}
+.gx-v canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.gx-v .globe-lab{pointer-events:none}
+.gx [hidden]{display:none!important}
+.gx-top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;gap:10px;justify-content:space-between;pointer-events:none}
+.gx-top>*{pointer-events:auto}
+.gx-s{position:relative;flex:1;max-width:380px}
+.gx-s input{width:100%;height:48px;padding:0 18px;border-radius:14px;border:1px solid rgba(160,190,235,.35);background:rgba(8,20,42,.88);color:#fff;font:600 16px 'Plus Jakarta Sans',sans-serif;outline:none;-webkit-appearance:none}
+.gx-s input::placeholder{color:#A9BAD6}.gx-s input:focus{border-color:var(--gold3)}
+.gx-r{position:absolute;top:54px;left:0;right:0;background:#0A1830;border:1px solid rgba(160,190,235,.3);border-radius:14px;overflow:hidden;z-index:3}
+.gx-r button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:none;border:0;border-bottom:1px solid rgba(160,190,235,.14);color:#fff;font:600 15px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer}
+.gx-r button:last-child{border:0}.gx-r button:hover{background:rgba(160,190,235,.1)}.gx-r img{border-radius:3px}.gx-r b{flex:1;font-weight:700}.gx-r span{color:var(--gold3);font-weight:800}.gx-r p{padding:14px 16px;color:#C9D4E6;font-size:15px}
+.gx-x,.gx-z button{width:48px;height:48px;border-radius:14px;border:1px solid rgba(160,190,235,.35);background:rgba(8,20,42,.88);color:#fff;font-size:28px;line-height:1;cursor:pointer;flex:none}
+.gx-z{position:absolute;right:16px;top:calc(76px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px}
+.gx-b{position:absolute;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.gx-b>*{pointer-events:auto}
+.gx-hint{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;font-size:14.5px;line-height:1.45;color:#C9D4E6;max-width:330px;text-shadow:0 1px 6px #030813}
+.gx-play{padding:14px 24px;border-radius:40px;border:0;background:linear-gradient(135deg,#E7C878,#B08A3E);color:#16130a;font:800 15.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.gx-card{position:relative;width:100%;max-width:400px;background:rgba(8,20,42,.95);border:1px solid rgba(231,200,120,.35);border-radius:20px;padding:20px}
+.gx-c{position:absolute;top:8px;right:8px;width:44px;height:44px;background:none;border:0;color:#C9D4E6;font-size:26px;cursor:pointer}
+.gx-h{display:flex;gap:16px;align-items:center;padding-right:36px}.gx-h img{width:56px;height:42px;object-fit:cover;border-radius:6px;flex:none}
+.gx-card h3{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.2;color:#fff}.gx-h strong{font-size:20px;font-weight:800;color:var(--gold3)}
+.gx-card dl{margin:16px 0 18px}.gx-card dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid rgba(160,190,235,.16);font-size:15px}.gx-card dt{color:#A9BAD6}.gx-card dd{margin:0;font-weight:700;text-align:right}
+.gx-card .btn{width:100%;justify-content:center;text-align:center;cursor:pointer}
+.gx-q small{font-size:14px;color:#A9BAD6}.gx-q p{font-size:15px;color:#C9D4E6;margin-top:6px}.gx-q b{color:var(--gold3)}
+.gx-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.gx-btns .btn{flex:1 1 130px;font-family:inherit;padding:13px 12px;font-size:15px}
+@media(min-width:900px){.gx-b{justify-content:flex-start;left:40px;bottom:40px}.gx-hint{align-items:flex-start;text-align:left}.gx-top{left:40px;right:40px;top:28px}.gx-z{right:40px;top:88px}}
+</style>
 </head><body>
 
 <header id="hd"><div class="wrap"><nav>
@@ -105,6 +140,7 @@
         <a class="btn btn-g" href="devis.html">Demander un devis gratuit</a>
         <a class="btn btn-o" href="realisations.html">Voir nos réalisations</a>
       </div>
+      <button class="gopen" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9S15 18 12 21c-3-3-3.6-6-3.6-9S9 6 12 3z"/></svg>Explorer le globe</button>
       <div class="tags">
         <div><span class="ck">✦</span> Livré en&nbsp;<b>24 à 48 h</b></div>
         <div><span class="ck">✦</span> <b>Aucun</b>&nbsp;acompte</div>
@@ -306,6 +342,6 @@
 })();
 </script>
 <script src="js/site.js?v=8"></script>
-<script type="module" src="js/globe.js?v=2"></script>
+<script type="module" src="js/globe.js?v=3"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "534f750e2eda4dd096d54d847b2f94ae"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>
