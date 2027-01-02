@@ -32,23 +32,58 @@ function mibRenderServices(){
     el.innerHTML=h;
   });
 }
+// Chaque service d'un pack est montré avec une vraie réalisation, en miniature, dans sa vraie forme.
+var MIB_MINI=[
+ {r:/\bsite.*premium/i,f:'web',u:'sogipgroup.com',im:['site_sogip'],big:'v2/sogip_d'},
+ {r:/\bsite.*(pro|commerce|boutique)/i,f:'web',u:'dalabamarket.com',im:['site_dalaba'],big:'v2/dalaba_prod'},
+ {r:/\bsite/i,f:'web',u:'tmspsarlu.com',im:['site_tmsp'],big:'v2/tmsp_d'},
+ {r:/identit|charte/i,f:'wide',im:['charte']},
+ {r:/logo/i,f:'logo',im:['logo_rawda','logo_gaugei','logo_dalaba','logo_soleil']},
+ {r:/carte/i,f:'card',im:['carte']},
+ {r:/vid[ée]o/i,f:'vid',im:['v_sunice','v_hl2023','v_rawda','v_hl2019','v_motion'],v:['sunice','hl2023','rawda','hl2019','motion']},
+ {r:/menu|catalogue/i,f:'poster',im:['menu']},
+ {r:/pr[ée]sentation/i,f:'wide',im:['pres']},
+ {r:/boost/i,f:'post',im:['aff_sunice']},
+ {r:/r[ée]seaux|visuels/i,f:'poster',im:['aff_mib']},
+ {r:/grand format/i,f:'poster',im:['aff_rass']},
+ {r:/affiche|flyer/i,f:'poster',im:['aff_sunice']}
+];
+var mibUsed={};
+function mibMini(t){
+  for(var k=0;k<MIB_MINI.length;k++){ var m=MIB_MINI[k]; if(!m.r.test(t)) continue;
+    var n=(mibUsed[k]||0)%m.im.length; mibUsed[k]=(mibUsed[k]||0)+1;
+    var src='assets/p/'+m.im[n]+'.jpg', big=m.big?'assets/'+m.big+'.jpg':src, img='<img src="'+src+'" alt="" loading="lazy" decoding="async">', in_=img;
+    if(m.f==='web') in_='<span class="mb"><i></i><i></i><i></i><em>'+m.u+'</em></span>'+img;
+    if(m.f==='post') in_='<span class="mp"><b>Dalaba Market</b>Sponsorisé</span>'+img;
+    if(m.f==='vid') return '<button type="button" class="mi '+m.f+'" data-pvid="assets/vid/'+m.v[n]+'.mp4" aria-label="Regarder un exemple : '+mibEsc(t)+'">'+in_+'<span class="pl"></span></button>';
+    return '<button type="button" class="mi '+m.f+'" data-zoom="'+big+'" aria-label="Agrandir un exemple : '+mibEsc(t)+'">'+in_+'</button>';
+  }
+  return '';
+}
 function mibRenderPacks(list){
   document.querySelectorAll('[data-packs]').forEach(function(el){
-    var h='';
+    var h=''; mibUsed={};
     list.forEach(function(p){
-      var st=p.style==='navy'||p.style==='gold'?p.style:'';
-      var btn=st==='navy'?'btn btn-g':(st==='gold'?'btn':'btn btn-ol');
-      var bst=st==='gold'?' style="background:#2a2008;color:#fff;justify-content:center"':'';
-      h+='<div class="plan '+st+' reveal in">'+(p.tag?'<span class="ptag">'+mibEsc(p.tag)+'</span>':'')
-        +'<div class="pname">'+mibEsc(p.name)+'</div><div class="pfor">'+mibEsc(p.sub||'')+'</div>'
-        +'<div class="pprice">'+mibEsc(p.price)+' <small>GNF</small></div>'
-        +(p.save?'<div class="psave" style="margin-top:14px">Vous économisez '+mibEsc(p.save)+' GNF</div>':'<div style="height:14px"></div>')
-        +'<ul>'+(p.items||[]).map(function(i){return '<li><span class="ck">✓</span> '+mibEsc(i)+'</li>';}).join('')+'</ul>'
-        +'<a class="'+btn+'"'+bst+' href="devis.html?s=pack&amp;opt='+encodeURIComponent(p.id||p.name)+'">Choisir ce pack</a></div>';
+      var st=p.style==='navy'||p.style==='gold'?p.style:'', it=p.items||[];
+      h+='<article class="pk '+st+' reveal in">'
+        +'<div class="pk-t"><div><h3>'+mibEsc(p.name)+'</h3><p>'+mibEsc(p.sub||'')+'</p></div>'+(p.tag?'<span class="pk-tag">'+mibEsc(p.tag)+'</span>':'')+'</div>'
+        +'<div class="pk-g n'+it.length+'">'+it.map(function(i){return '<div class="pk-i">'+(mibMini(i)||'')+'<span>'+mibEsc(i)+'</span></div>';}).join('')+'</div>'
+        +'<div class="pk-p"><strong>'+mibEsc(p.price)+' <small>GNF</small></strong>'+(p.save?'<span>Vous économisez '+mibEsc(p.save)+' GNF</span>':'')+'</div>'
+        +'<a class="btn '+(st==='gold'?'pk-dark':'btn-g')+'" href="devis.html?s=pack&amp;opt='+encodeURIComponent(p.id||p.name)+'">Choisir ce pack</a></article>';
     });
     el.innerHTML=h;
   });
 }
+(function(){
+  var b=null,v;
+  function shut(){ b.classList.remove('open'); v.pause(); v.removeAttribute('src'); v.load(); }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('[data-pvid]'); if(!t) return;
+    if(!b){ b=document.createElement('div'); b.className='pvlb'; b.innerHTML='<button class="x" aria-label="Fermer">&times;</button><video controls playsinline></video>'; document.body.appendChild(b); v=b.querySelector('video');
+      b.addEventListener('click',function(x){ if(x.target!==v) shut(); }); document.addEventListener('keydown',function(x){ if(x.key==='Escape'&&b.classList.contains('open')) shut(); }); }
+    v.src=t.getAttribute('data-pvid'); b.classList.add('open'); var q=v.play(); if(q&&q.catch) q.catch(function(){});
+  });
+})();
 mibRenderServices(); mibRenderPacks(MIB_PACKS);
 (function(){
   var hd=document.getElementById('hd');
