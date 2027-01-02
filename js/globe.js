@@ -101,9 +101,9 @@ function start() {
     new ResizeObserver(layout).observe(hero);
 
     // rotation : lente toute seule, au doigt quand on la touche
-    const AUTO = 0.028;            // rad/s, environ un tour en 3 min 45
+    const AUTO = reduce ? 0.045 : 0.09;   // rad/s, environ un tour en 70 s (deux fois moins vite si « Réduire les animations »)
     let vel = AUTO, drag = null, visible = true, last = performance.now();
-    const skip = (t) => t.closest && t.closest('a,button,input,.montage,header,.drawer');
+    const skip = (t) => t.closest && t.closest('.cta,input,header,.drawer');
     hero.addEventListener('pointerdown', (e) => { if (skip(e.target)) return; drag = { x: e.clientX, y: e.clientY, on: false, t: performance.now(), v: 0 }; });
     window.addEventListener('pointermove', (e) => {
       if (!drag) return;
@@ -112,13 +112,17 @@ function start() {
       const now = performance.now(), da = dx / (D * 0.5) * 1.15;
       earth.rotation.y += da; drag.v = da / Math.max((now - drag.t) / 1000, 0.008); drag.t = now; drag.x = e.clientX; drag.y = e.clientY;
     }, { passive: true });
-    const end = () => { if (drag && drag.on) vel = THREE.MathUtils.clamp(drag.v, -2.2, 2.2); drag = null; hero.classList.remove('turning'); };
+    let moved = 0;
+    hero.addEventListener('click', (e) => { if (performance.now() - moved < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+    hero.addEventListener('dragstart', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextlost', () => hero.classList.remove('globe-on'));
+    const end = () => { if (drag && drag.on) moved = performance.now(); if (drag && drag.on) vel = THREE.MathUtils.clamp(drag.v, -2.2, 2.2); drag = null; hero.classList.remove('turning'); };
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
 
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; }, { threshold: 0 }).observe(hero);
     function tick(now) {
       requestAnimationFrame(tick);
-      const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      const dt = Math.min((now - last) / 1000, 0.12); last = now;
       if (!visible || document.hidden) return;
       if (!(drag && drag.on)) { vel += (AUTO - vel) * Math.min(dt * 1.6, 1); earth.rotation.y += vel * dt; }
       stars.rotation.y += dt * 0.004; stars.material.uniforms.time.value = now / 1000;
@@ -130,6 +134,4 @@ function start() {
     window.__globe = { earth, tilt, camera, renderer, scene, layout };
   }).catch(() => {});
 }
-if (hero && !reduce) {
-  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
-}
+if (hero) start();
